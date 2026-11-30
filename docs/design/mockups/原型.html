@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>模擬考原型 稿 v2.99</title>
+<title>模擬考原型 稿 v2.112</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -883,10 +883,21 @@ details.more{font-size:14px;color:var(--text-2)}details.more summary{cursor:poin
 .ab-nav{display:flex;gap:2px;flex:1;min-width:0;margin-left:8px}
 .ab-nav button{font:inherit;font-weight:500;font-size:14px;white-space:nowrap;min-height:40px;padding:0 12px;border-radius:var(--r-sm);border:1px solid transparent;background:transparent;color:var(--text-2);cursor:pointer}
 .ab-nav button:hover{background:var(--sunken);color:var(--text)}
-.ab-nav button[aria-current="true"]{background:var(--sunken);color:var(--text);font-weight:700;box-shadow:inset 0 -2px 0 var(--text)}
+.ab-nav button[aria-current="true"]{background:var(--text);color:var(--surface);font-weight:700;border-color:var(--text)}
+.ab-nav button:not([aria-current="true"]):not(:disabled){border-color:var(--line);background:var(--surface)}
 .ab-tools{display:flex;gap:6px;align-items:center;margin-left:auto}
 .ab-menu{display:none}
 @media (max-width:720px){.appbar{min-height:52px}.ab-nav{display:none;position:absolute;left:0;right:0;top:100%;flex-direction:column;gap:2px;margin:0;padding:8px max(16px,env(safe-area-inset-left,0px));background:var(--surface);border-bottom:1px solid var(--line);box-shadow:var(--shadow-2);z-index:30}.appbar.open .ab-nav{display:flex}.ab-nav button{min-height:44px;text-align:left;font-size:15px}.ab-menu{display:inline-flex}.ab-ver{display:none}.ab-theme .t{display:none}.ab-theme{padding-inline:10px}}
+
+/* 稿 v2.112（D226④，DESIGN §10.65）教室清單固定六位置〔開關｜名稱｜排×深位｜座位統計｜附加欄｜按鈕〕，照程式 1.30.0 app.css */
+.rw{container-type:inline-size}
+.rw>.roomrow:not(.astrow){display:grid;grid-template-columns:132px minmax(150px,1fr) auto minmax(150px,auto) auto auto;grid-template-areas:"sw nm cfg info x btn";align-items:center;gap:8px 14px}
+.rw>.roomrow:not(.astrow)>.swf{grid-area:sw}.rw>.roomrow:not(.astrow)>.rr-nm{grid-area:nm;min-width:0}.rw>.roomrow:not(.astrow)>.roomcfg{grid-area:cfg}
+.rw>.roomrow:not(.astrow)>.info{grid-area:info;white-space:normal}.rw>.roomrow:not(.astrow)>.rr-x{grid-area:x;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;min-width:0}
+.rw>.roomrow:not(.astrow)>.btnrow{grid-area:btn;margin-left:0;justify-self:end}
+.rw>.roomrow:not(.astrow):not(:has(>.rr-x)){grid-template-areas:"sw nm cfg info . btn"}
+@container (max-width:900px){.rw>.roomrow:not(.astrow){grid-template-columns:132px minmax(0,1fr) auto;grid-template-areas:"sw nm cfg" "info info btn" "x x x"}.rw>.roomrow:not(.astrow):not(:has(>.rr-x)){grid-template-areas:"sw nm cfg" "info info btn"}}
+@container (max-width:480px){.rw>.roomrow:not(.astrow){grid-template-columns:auto minmax(0,1fr);grid-template-areas:"sw nm" "cfg info" "x x" "btn btn"}.rw>.roomrow:not(.astrow):not(:has(>.rr-x)){grid-template-areas:"sw nm" "cfg info" "btn btn"}.rw>.roomrow:not(.astrow)>.btnrow{justify-self:stretch;justify-content:flex-end}}
 </style>
 <style id="cbx-v275">
 /* 稿 v2.75 選取方塊（使用者 2026-11-20：不可用黑色）：淺色底框＋藍色打勾；已選＝淡藍底＋藍框＋藍勾。Switch（.sw／.swx／.swrow）不受影響 */
@@ -905,7 +916,7 @@ span.chk.on{background:var(--cbx-on-bg);border-color:var(--cbx-on-line);color:va
 </style>
 
 <div class="pbar">
-  <span class="brand">原型工具列</span><span class="badge b-warn">原型專用，實作沒有</span><span class="badge b-acc vbadge">稿 v2.99・2026-11-22</span>
+  <span class="brand">原型工具列</span><span class="badge b-warn">原型專用，實作沒有</span><span class="badge b-acc vbadge">稿 v2.112・2026-11-30</span>
   <nav class="nav" id="pnav" aria-label="原型導覽"></nav>
   <div class="seg" role="group" aria-label="深淺色">
     <button type="button" id="thSys" aria-pressed="true">跟隨系統</button>
@@ -913,7 +924,7 @@ span.chk.on{background:var(--cbx-on-bg);border-color:var(--cbx-on-line);color:va
     <button type="button" id="thDark" aria-pressed="false">深色</button>
   </div>
 </div>
-<header class="appbar" id="appbar"><button type="button" class="ab-brand" data-ab="list" aria-label="模擬考小幫手，回模擬考列表"><span class="ab-logo" aria-hidden="true"><svg viewBox="0 0 34 34" fill="none"><rect x="2" y="2" width="8.5" height="8.5" rx="2" fill="currentColor" opacity=".55"/><rect x="12.75" y="2" width="8.5" height="8.5" rx="2" fill="currentColor" opacity=".55"/><rect x="23.5" y="2" width="8.5" height="8.5" rx="2" fill="currentColor"/><rect x="2" y="12.75" width="8.5" height="8.5" rx="2" fill="currentColor" opacity=".55"/><rect x="12.75" y="12.75" width="8.5" height="8.5" rx="2" fill="currentColor"/><rect x="23.5" y="12.75" width="8.5" height="8.5" rx="2" fill="currentColor" opacity=".55"/><rect x="2" y="23.5" width="8.5" height="8.5" rx="2" fill="currentColor"/><rect x="12.75" y="23.5" width="8.5" height="8.5" rx="2" fill="currentColor" opacity=".55"/><rect x="23.5" y="23.5" width="8.5" height="8.5" rx="2" fill="currentColor" opacity=".55"/></svg></span>模擬考小幫手<span class="ab-ver">v1.0.0</span></button><nav class="ab-nav" id="abnav" aria-label="主導覽"></nav><div class="ab-tools"><button type="button" class="btn btn-sm ab-theme" id="abTheme" aria-label="外觀（按一下切換：跟隨系統、淺色、深色）">◐ <span class="t">跟隨系統</span></button><button type="button" class="btn btn-sm ab-menu" id="abMenu" aria-expanded="false" aria-controls="abnav">選單</button></div></header>
+<header class="appbar" id="appbar"><button type="button" class="ab-brand" data-ab="list" aria-label="模擬考小幫手，回模擬考"><span class="ab-logo" aria-hidden="true"><svg viewBox="0 0 34 34" fill="none"><rect x="2" y="2" width="8.5" height="8.5" rx="2" fill="currentColor" opacity=".55"/><rect x="12.75" y="2" width="8.5" height="8.5" rx="2" fill="currentColor" opacity=".55"/><rect x="23.5" y="2" width="8.5" height="8.5" rx="2" fill="currentColor"/><rect x="2" y="12.75" width="8.5" height="8.5" rx="2" fill="currentColor" opacity=".55"/><rect x="12.75" y="12.75" width="8.5" height="8.5" rx="2" fill="currentColor"/><rect x="23.5" y="12.75" width="8.5" height="8.5" rx="2" fill="currentColor" opacity=".55"/><rect x="2" y="23.5" width="8.5" height="8.5" rx="2" fill="currentColor"/><rect x="12.75" y="23.5" width="8.5" height="8.5" rx="2" fill="currentColor" opacity=".55"/><rect x="23.5" y="23.5" width="8.5" height="8.5" rx="2" fill="currentColor" opacity=".55"/></svg></span>模擬考小幫手<span class="ab-ver">v1.0.0</span></button><nav class="ab-nav" id="abnav" aria-label="主導覽"></nav><div class="ab-tools"><button type="button" class="btn btn-sm ab-theme" id="abTheme" aria-label="外觀（按一下切換：跟隨系統、淺色、深色）">◐ <span class="t">跟隨系統</span></button><button type="button" class="btn btn-sm ab-menu" id="abMenu" aria-expanded="false" aria-controls="abnav">選單</button></div></header>
 <main class="wrap" id="app"></main>
 <footer class="appfoot"><span>模擬考小幫手</span><button type="button" class="btn btn-sm" data-ft="ver" title="關於：版本與建置日期">v1.0.0</button><a href="#" data-ft="copy">© 版權所有</a><a href="#" data-ft="priv">隱私權</a></footer>
 <div class="toasts" id="toasts" aria-live="polite"></div>
@@ -965,7 +976,7 @@ span.chk.on{background:var(--cbx-on-bg);border-color:var(--cbx-on-line);color:va
   /* v2.31 全站品牌列：跨頁導覽（資料夾設定、模擬考列表、選用功能、共用設定）；頁首（PH）管本頁返回與工具 */
   function abNav(){
     var inSet=S.screen==='settings',feat=inSet&&S.stab==='feat';
-    var it=[['init','資料夾設定',S.screen==='init'],['list','模擬考列表',['list','new','ws','special','cmp','imp','ovr','prep','find'].indexOf(S.screen)>-1],['feat','選用功能',feat],['settings','共用設定',inSet&&!feat]];
+    var it=[['init','資料夾設定',S.screen==='init'],['list','模擬考',['list','new','ws','special','cmp','imp','ovr','prep','find'].indexOf(S.screen)>-1],['feat','選用功能',feat],['settings','共用設定',inSet&&!feat]];
     $('#abnav').innerHTML=it.map(function(x){return '<button type="button" data-ab="'+x[0]+'"'+(x[2]?' aria-current="true"':'')+'>'+x[1]+'</button>'}).join('')}
   document.getElementById('appbar').addEventListener('click',function(e){var b=e.target.closest('[data-ab]');if(!b)return;var k=b.getAttribute('data-ab');S.ret=null;document.getElementById('appbar').classList.remove('open');document.getElementById('abMenu').setAttribute('aria-expanded','false');
     if(k==='init'){S.folder=null;go('init');return}
@@ -1326,7 +1337,7 @@ span.chk.on{background:var(--cbx-on-bg);border-color:var(--cbx-on-line);color:va
     var tl=o.tools?'<div class="ph-tools">'+(o.cap?'<div class="ph-cap">'+o.tools+'</div>':o.tools)+'</div>':'';
     return '<header class="pghd'+(cr.length?'':' noc')+'">'+h+'<div class="ph-row"><div class="ph-title"><h1>'+o.title+'</h1>'+(o.badge||'')+'</div>'+tl+'</div></header>'}
   function retLabel(l){if(l.screen==='ws')return '①②③④⑤⑥'.charAt(l.step-1)+' '+STEPS[l.step-1][0];if(l.screen==='settings')return '共用設定';if(l.screen==='special')return '比對・覆寫等';return '上一頁'}
-  function crList(){return ['模擬考列表','data-act="list"']}
+  function crList(){return ['模擬考','data-act="list"']}
   function crExam(){return S.cur?[esc(S.cur.name),'data-act="open" data-id="'+S.cur.id+'"']:null}
   function crRet(){return S.ret?[retLabel(S.ret),'data-act="goret"']:null}
   function crs(){return [].slice.call(arguments).filter(Boolean)}
@@ -1453,7 +1464,7 @@ span.chk.on{background:var(--cbx-on-bg);border-color:var(--cbx-on-line);color:va
     if(n===1)return {main:v1(),side:v1side()};
     if(n===2)return {main:v2(),side:''};
     var ast=S.cur&&S.cur.type==='分科';
-    if(n===3)return {main:ast?astV3():v3(),side:''};
+    if(n===3)return {main:ast?astV3():v3(),side:ast?'':v3side()};
     if(n===4)return ast?{main:astV4(),side:''}:{main:v4(),side:v4side()};
     if(n===5)return {main:ast?astV5():v5(),side:''};
     return {main:v6(),side:''}}
@@ -1600,11 +1611,11 @@ span.chk.on{background:var(--cbx-on-bg);border-color:var(--cbx-on-line);color:va
     var e=S.cur,d=D(),isJ=e.type==='會考',sel=S.rsel||'r0',ex=S.rexp;
     var cls=isJ?'<div class="alert a-info"><span class="ico" data-i="i"></span><span>會考不分文理組，所有班級打散到所有教室。</span><span></span></div>':'<div class="cls-pal">'+d.cls.map(function(c,i){return '<div class="cp" data-c="'+cc(i)+'"><strong>'+CNAME[i]+'</strong><span>0'+(i+1)+' 班・'+d.stu.filter(function(s){return s.c===i}).length+' 人</span><div class="seg" role="group" aria-label="'+CNAME[i]+'班文理組" style="margin-top:6px"><button type="button" data-act="grp" data-c="'+i+'" data-g="sci" aria-pressed="'+(c.grp==='sci')+'">理組</button><button type="button" data-act="grp" data-c="'+i+'" data-g="art" aria-pressed="'+(c.grp==='art')+'">文組</button></div></div>'}).join('')+'</div>';
     function rrow(r,key,lab,kind){var n=seatsOf(r).length,off=r.cols*r.rows-n,open=ex===key,on=(S.rsw&&key in S.rsw)?!!S.rsw[key]:kind!=='p',badge=kind==='p'?'備':(!isJ&&d.cls[r.c]&&r.name.indexOf(d.cls[r.c].name)===0?r.name.charAt(0):String(lab));
-      return '<div class="rw"><div class="roomrow'+(sel===key?' on':'')+(on?'':' off')+'" data-act="rexp" data-s="'+key+'"><label class="sw swcol" data-act="rsw"><span class="cap">'+(kind==='p'?'列為預備':'列為考場')+'</span><span class="swrow"><input type="checkbox" data-sw="'+key+'"'+((S.rsw&&key in S.rsw)?(S.rsw[key]?' checked':''):(kind==='p'?'':' checked'))+'><span class="trk"></span><span class="st">'+(on?'已列入':'未列入')+'</span></span></label><div class="field" style="gap:2px"><label class="small muted" for="rn'+key+'">教室名稱（可改）</label><div class="row" style="flex-wrap:nowrap;gap:8px"><span class="no rbadge" '+(kind==='p'?'':'data-c="'+cc(r.c)+'" ')+'title="'+(kind==='p'?'預備教室':'班級教室')+'" aria-hidden="true">'+badge+'</span><input class="input" id="rn'+key+'" data-rn="'+key+'" value="'+esc(r.name)+'"></div></div>'+
-        '<div class="field" style="gap:2px"><span class="small muted">橫排（左右）</span>'+stp(key,'cols','橫排',r.cols)+'</div><div class="field" style="gap:2px"><span class="small muted">深位（前後）</span>'+stp(key,'rows','深位',r.rows)+'</div>'+
-        (kind==='p'||isJ?'':'<div class="field" style="gap:2px"><span class="small muted">組別（高中部必選）</span><div class="seg" role="group" aria-label="'+esc(r.name)+'組別"><button type="button" data-act="rtrk" data-s="'+key+'" data-g="sci" aria-pressed="'+((r.grp||d.cls[r.c].grp)==='sci')+'">理組</button><button type="button" data-act="rtrk" data-s="'+key+'" data-g="art" aria-pressed="'+((r.grp||d.cls[r.c].grp)==='art')+'">文組</button></div></div>')+
-        '<div class="info">座位 <b>'+(r.cols*r.rows)+'</b>・不排 <b>'+off+'</b>・可排 <b>'+n+'</b>'+(kind==='p'?'<br>預備教室，不計入班級教室':(isJ?'':'<br>'+((r.grp||d.cls[r.c].grp)==='sci'?'理組':'文組')))+'</div>'+
-        '<div class="row" style="flex-wrap:nowrap"><button class="btn btn-sm'+(open?' btn-primary':'')+'" data-act="rexp" data-s="'+key+'" aria-expanded="'+open+'">'+(open?'收合座位表':'編輯座位表')+'</button>'+(kind==='p'?'<button class="btn btn-sm btn-danger" data-act="pdel" data-s="'+key+'">刪除</button>':'')+'</div></div>'+(open?roomEditorHTML(key,false):'')+'</div>'}
+      return '<div class="rw"><div class="roomrow'+(sel===key?' on':'')+(on?'':' off')+'" data-act="rexp" data-s="'+key+'"><label class="sw swcol swf" data-act="rsw"><span class="cap">'+(kind==='p'?'列為預備':'列為考場')+'</span><span class="swrow"><input type="checkbox" data-sw="'+key+'"'+((S.rsw&&key in S.rsw)?(S.rsw[key]?' checked':''):(kind==='p'?'':' checked'))+'><span class="trk"></span><span class="st">'+(on?'已列入':'未列入')+'</span></span></label><div class="field rr-nm" style="gap:2px"><label class="small muted" for="rn'+key+'">教室名稱（可改）</label><div class="row" style="flex-wrap:nowrap;gap:8px"><span class="no rbadge" '+(kind==='p'?'':'data-c="'+cc(r.c)+'" ')+'title="'+(kind==='p'?'預備教室':'班級教室')+'" aria-hidden="true">'+badge+'</span><input class="input" id="rn'+key+'" data-rn="'+key+'" value="'+esc(r.name)+'"></div></div>'+
+        '<div class="roomcfg row" style="flex-wrap:nowrap;gap:8px"><div class="field" style="gap:2px"><span class="small muted">橫排（左右）</span>'+stp(key,'cols','橫排',r.cols)+'</div><div class="field" style="gap:2px"><span class="small muted">深位（前後）</span>'+stp(key,'rows','深位',r.rows)+'</div></div>'+
+        '<div class="info">座位 <b>'+(r.cols*r.rows)+'</b>・不排 <b>'+off+'</b>・可排 <b>'+n+'</b>'+(kind==='p'?'<br>預備教室，不計入班級教室':'')+'</div>'+
+        (kind==='p'||isJ?'':'<div class="rr-x"><div class="seg" role="group" aria-label="'+esc(r.name)+'組別"><button type="button" data-act="rtrk" data-s="'+key+'" data-g="sci" aria-pressed="'+((r.grp||d.cls[r.c].grp)==='sci')+'">理組</button><button type="button" data-act="rtrk" data-s="'+key+'" data-g="art" aria-pressed="'+((r.grp||d.cls[r.c].grp)==='art')+'">文組</button></div></div>')+
+        '<div class="row btnrow" style="flex-wrap:nowrap"><button class="btn btn-sm'+(open?' btn-primary':'')+'" data-act="rexp" data-s="'+key+'" aria-expanded="'+open+'">'+(open?'收合座位表':'編輯座位表')+'</button>'+(kind==='p'?'<button class="btn btn-sm btn-danger" data-act="pdel" data-s="'+key+'">刪除</button>':'')+'</div></div>'+(open?roomEditorHTML(key,false):'')+'</div>'}
     var rooms=d.rooms.map(function(r,i){return rrow(r,'r'+i,i+1,'r')}).join('');
     var preps=isJ?'':d.prep.map(function(r,i){return rrow(r,'p'+i,'備','p')}).join('');
     var cap=capacity(e);
@@ -1824,7 +1835,8 @@ span.chk.on{background:var(--cbx-on-bg);border-color:var(--cbx-on-line);color:va
     return '<div class="card stack"><div><h3>預備教室排座與標籤</h3><p class="small muted">加考的同學去預備教室時，座位怎麼排，以及標籤長什麼樣子。</p></div><div class="stack" style="gap:8px"><div><h4 class="sh">排座方式</h4><p class="small muted">兩種都可以選，預設「同學優先」。</p></div><div class="pmode" role="group" aria-label="預備教室排座方式">'+
       '<button type="button" class="opt" data-act="pmode" data-v="1" aria-pressed="'+(m===1)+'"><b>① 同學優先（預設）</b><span class="small muted">同一個人每一節盡量坐同一個座位；同班盡量照編號由前往後排、每排輪替，方便貼標籤。同班遞增是「盡量」，排不到時只警告、不擋下載。</span></button>'+
       '<button type="button" class="opt" data-act="pmode" data-v="2" aria-pressed="'+(m===2)+'"><b>② 監考優先</b><span class="small muted">盡量讓同班坐在一起，方便監考；同學不保證每節同一個座位。同班座號一定由小到大，不會有遞增警告。</span></button></div>'+
-      (m===1?'<div class="alert a-warn"><span class="ico" data-i="!"></span><span><b>同班座號沒有遞增（模式 ① 才會出現，學測）：</b>預備教室「備一」第 2 排的「勤班」座號沒有由小到大（07 號在 05 號前面），共 3 處。這是為了讓同一個人每個時段都坐同一格，不影響下載。<span class="small muted">想要同班座號一定遞增，請改用模式 ②（監考優先）；改了之後同一個人不保證每個時段坐同一格。</span></span><button class="btn btn-sm" data-act="pmode" data-v="2">改用模式 ②</button></div>':'')+'</div><div class="psec">'+lblSection()+'</div></div>'}
+      (m===1?'<div class="alert a-warn"><span class="ico" data-i="!"></span><span><b>同班座號沒有遞增（模式 ① 才會出現，學測）：</b>預備教室「備一」第 2 排的「勤班」座號沒有由小到大（07 號在 05 號前面），共 3 處。這是為了讓同一個人每個時段都坐同一格，不影響下載。<span class="small muted">想要同班座號一定遞增，請改用模式 ②（監考優先）；改了之後同一個人不保證每個時段坐同一格。</span></span><button class="btn btn-sm" data-act="pmode" data-v="2">改用模式 ②</button></div>':'')+'</div></div>'}
+  function v3side(){return '<div class="card stack">'+lblSection()+'</div>'}
   function lblSection(){
     return '<div class="stack"><div><h4 class="sh">合併標籤（範例）</h4><p class="small muted">預備教室每個座位一張。同一個座位在不同節由不同人使用時，各節列在同一張，只貼一次；每節一行、同字級，印「節次＋科目＋班座號」，不印時間。抽離自習不排座位、不印標籤，只出名單。</p></div><div class="plbls">'+
       '<div class="plbl"><div class="plh"><span>備一</span><span>座位 1-1</span></div><div class="pl"><small>第二天 時段一</small><span>歷史　勤 07</span></div></div>'+

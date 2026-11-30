@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>模擬考設計系統 稿 v2.102</title>
+<title>模擬考設計系統 稿 v2.112</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -450,7 +450,8 @@ table.t{border-collapse:collapse;width:100%;min-width:560px}
 .ab-nav{display:flex;gap:2px;flex:1;min-width:0;margin-left:8px}
 .ab-nav button{font:inherit;font-weight:500;font-size:14px;white-space:nowrap;min-height:40px;padding:0 12px;border-radius:var(--r-sm);border:1px solid transparent;background:transparent;color:var(--text-2);cursor:pointer}
 .ab-nav button:hover{background:var(--sunken);color:var(--text)}
-.ab-nav button[aria-current="true"]{background:var(--sunken);color:var(--text);font-weight:700;box-shadow:inset 0 -2px 0 var(--text)}
+.ab-nav button[aria-current="true"]{background:var(--text);color:var(--surface);font-weight:700;border-color:var(--text)}
+.ab-nav button:not([aria-current="true"]):not(:disabled){border-color:var(--line);background:var(--surface)}
 .ab-tools{display:flex;gap:6px;align-items:center;margin-left:auto}
 .ab-menu{display:none}
 .appbar.m{min-height:52px}.appbar.m .ab-nav{display:none;position:absolute;left:0;right:0;top:100%;flex-direction:column;gap:2px;margin:0;padding:8px 16px;background:var(--surface);border:1px solid var(--line);border-top:0;box-shadow:var(--shadow-2);z-index:3}.appbar.m.open .ab-nav{display:flex}.appbar.m .ab-nav button{min-height:44px;text-align:left;font-size:15px}.appbar.m .ab-menu{display:inline-flex}.appbar.m .ab-ver{display:none}.appbar.m .ab-theme{padding-inline:10px}
@@ -506,6 +507,13 @@ details.more{font-size:14px;color:var(--text-2)}details.more summary{cursor:poin
 .drfr.sheet .drawer-p{width:100%;height:auto;max-height:85%;border-left:0;border-top:1px solid var(--line-2);border-radius:var(--r-xl) var(--r-xl) 0 0}
 .drfr.sheet .drawer-p .dr-grab{display:block;width:44px;height:5px;border-radius:3px;background:var(--line-2);align-self:center}
 @media (max-width:767px){#drdemo .dscrim{align-items:flex-end;justify-content:stretch}#drdemo .drawer-p{width:100%;height:auto;max-height:85vh;border-left:0;border-top:1px solid var(--line-2);border-radius:var(--r-xl) var(--r-xl) 0 0}#drdemo .drawer-p .dr-grab{display:block;width:44px;height:5px;border-radius:3px;background:var(--line-2);align-self:center}}
+
+/* 稿 v2.112（D226、D227）同步卡用 */
+.btn-warn{background:var(--warn-soft);color:var(--warn-ink);border-color:var(--warn-line);font-weight:700}
+.v2112 .box{border:1px solid var(--line);border-radius:var(--r-md);background:var(--surface);padding:6px 10px}
+.v2112 .area{border:1.5px dashed var(--line-2);border-radius:var(--r-sm);padding:6px 8px;font-size:13px;background:var(--sunken);min-width:0;white-space:nowrap}
+.v2112 .fmt{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:var(--r-md);border:2px solid;font-weight:700}
+.v2112 .fmt i{font-style:normal;width:22px;height:22px;border-radius:5px;display:grid;place-items:center;font-size:11px;color:var(--surface)}
 </style>
 <style id="v275ds">
 .btn-ao{border-color:var(--accent);color:var(--accent-ink);font-weight:700}
@@ -538,7 +546,7 @@ span.chk.on{background:var(--cbx-on-bg);border-color:var(--cbx-on-line);color:va
 </style>
 
 <div class="top">
-  <span class="brand">模擬考小幫手 設計系統 <span class="badge b-acc">稿 v2.102・2026-11-22</span></span>
+  <span class="brand">模擬考小幫手 設計系統 <span class="badge b-acc">稿 v2.112・2026-11-30</span></span>
   <nav class="toc" aria-label="目錄">
     <a href="#color">色彩</a><a href="#type">字型</a><a href="#base">間距圓角</a><a href="#comp">元件</a><a href="#steps">步驟導覽</a><a href="#special">專屬元件</a><a href="#ast">分科新模型</a><a href="#ast2">分科下一批</a><a href="#paper">座位表與標籤</a><a href="#paper36">輸出補強 v2.36</a><a href="#paper36b">名單與教室 v2.36</a><a href="#brandbar">品牌列</a><a href="#footer">頁尾</a><a href="#align">對位測試頁</a><a href="#v275">v2.75 納入</a><a href="#open">待確認</a>
   </nav>
@@ -724,10 +732,10 @@ span.chk.on{background:var(--cbx-on-bg);border-color:var(--cbx-on-line);color:va
           <span class="undowrap"><button class="btn undo-main" type="button" disabled>↶ 復原</button><button class="btn undo-more" type="button" disabled aria-label="看可以回頭的步驟">▾</button></span></div></div>
         <div><div class="small muted" style="margin-bottom:6px">「回到…」返回鈕：從 A 頁連去 B 頁處理事情時，B 頁頂端一律有它，名稱寫清楚；到了步驟頁還有「↩ 回到 ⑤ 排座與預覽」。</div>
           <div class="row"><button class="btn btn-ghost" type="button">← 回到「學測第三次」② 考試名單</button><button class="btn" type="button">↩ 回到 ⑤ 排座與預覽</button></div></div>
-        <div><div class="small muted" style="margin-bottom:6px">各頁共用頁首（稿 v2.29，方案 A 路徑＋標題卡）：<b>每一頁同一個元件</b>。上方一條「路徑」（模擬考列表 › 考試名稱 › 來源步驟，<b>最後一個連結就是返回</b>，名稱寫清楚）；下方標題＋徽章；「已儲存／↶ 復原／設定」成組靠右（手機換到標題下方）。沒有的項目整段拿掉，其餘位置不動；根頁（列表、資料夾設定）沒有路徑列。取代 v2.25 兩層與 v2.28 子頁同一列。</div>
+        <div><div class="small muted" style="margin-bottom:6px">各頁共用頁首（稿 v2.29，方案 A 路徑＋標題卡）：<b>每一頁同一個元件</b>。上方一條「路徑」（模擬考 › 考試名稱 › 來源步驟，<b>最後一個連結就是返回</b>，名稱寫清楚）；下方標題＋徽章；「已儲存／↶ 復原／設定」成組靠右（手機換到標題下方）。沒有的項目整段拿掉，其餘位置不動；根頁（列表、資料夾設定）沒有路徑列。取代 v2.25 兩層與 v2.28 子頁同一列。</div>
           <div style="display:grid;gap:14px">
-          <header class="pghd"><nav class="crumbs" aria-label="返回路徑"><button type="button" class="crumb">模擬考列表</button><span class="sep" aria-hidden="true">›</span><span class="cur">學測第三次</span></nav><div class="ph-row"><div class="ph-title"><h1>學測第三次</h1><span class="badge">高中部・學測</span></div><div class="ph-tools"><div class="ph-cap"><span class="phd-save">已儲存到資料夾</span><button class="btn" type="button">↶ 復原</button><button class="btn" type="button">共用設定</button></div></div></div></header>
-          <header class="pghd"><nav class="crumbs" aria-label="返回路徑"><button type="button" class="crumb">模擬考列表</button><span class="sep" aria-hidden="true">›</span><button type="button" class="crumb">學測第三次</button><span class="sep" aria-hidden="true">›</span><button type="button" class="crumb">⑥ 下載</button><span class="sep" aria-hidden="true">›</span><span class="cur">比對・覆寫等</span></nav><div class="ph-row"><div class="ph-title"><h1>比對・覆寫等</h1><span class="badge">學測第三次</span></div><div class="ph-tools"><button class="btn" type="button">↶ 復原</button></div></div></header>
+          <header class="pghd"><nav class="crumbs" aria-label="返回路徑"><button type="button" class="crumb">模擬考</button><span class="sep" aria-hidden="true">›</span><span class="cur">學測第三次</span></nav><div class="ph-row"><div class="ph-title"><h1>學測第三次</h1><span class="badge">高中部・學測</span></div><div class="ph-tools"><div class="ph-cap"><span class="phd-save">已儲存到資料夾</span><button class="btn" type="button">↶ 復原</button><button class="btn" type="button">共用設定</button></div></div></div></header>
+          <header class="pghd"><nav class="crumbs" aria-label="返回路徑"><button type="button" class="crumb">模擬考</button><span class="sep" aria-hidden="true">›</span><button type="button" class="crumb">學測第三次</button><span class="sep" aria-hidden="true">›</span><button type="button" class="crumb">⑥ 下載</button><span class="sep" aria-hidden="true">›</span><span class="cur">比對・覆寫等</span></nav><div class="ph-row"><div class="ph-title"><h1>比對・覆寫等</h1><span class="badge">學測第三次</span></div><div class="ph-tools"><button class="btn" type="button">↶ 復原</button></div></div></header>
           <header class="pghd noc"><div class="ph-row"><div class="ph-title"><h1>模擬考</h1><span class="badge">📁 模擬考資料</span></div><div class="ph-tools"><button class="btn" type="button">更換資料夾</button><button class="btn" type="button">共用設定</button><button class="btn btn-primary" type="button">新增模擬考</button></div></div></header>
           </div></div>
         <div><div class="small muted" style="margin-bottom:6px">模式 ① 警告條（稿 v2.28，學測預備教室；分科不用，會考沒有預備教室）：警告只講事實與影響、不擋下載；「改用模式 ②」是唯一按鈕。</div>
@@ -888,17 +896,17 @@ span.chk.on{background:var(--cbx-on-bg);border-color:var(--cbx-on-line);color:va
   </section>
 
   <section id="brandbar">
-    <header><h2>全站品牌列與區塊分區（稿 v2.35）</h2><p>品牌列是每一頁最上面的一條，管「跨頁導覽」；它之下的頁首（<code>ph</code>）管「本頁返回與工具」，兩者不重複。品牌列：左＝標誌＋名稱＋版本（按下回模擬考列表）；中＝主導覽四項（<b>資料夾設定、模擬考列表、選用功能、共用設定</b>），目前所在頁用深色中性底＋底線，不用藍；右＝外觀切換（跟隨系統→淺色→深色；鈕上顯示<b>目前的模式</b>，稿 v2.35 起不再寫「外觀」）。已開啟的選用功能頁（例如「考生查詢」）排在「模擬考列表」之後（使用者 2026-11-14 裁示）。<b>「共用設定」在品牌列與頁首工具各留一個</b>（使用者 2026-11-13 裁決：列表、資料夾設定頁沒有頁首工具，兩處都留）。品牌列<b>不黏頂</b>（各寬度皆是），黏頂的只有步驟頁的摘要列。手機 ≤600px：導覽收進「選單」鈕，點開成直式清單，每項 44px 高。</p></header>
+    <header><h2>全站品牌列與區塊分區（稿 v2.35）</h2><p>品牌列是每一頁最上面的一條，管「跨頁導覽」；它之下的頁首（<code>ph</code>）管「本頁返回與工具」，兩者不重複。品牌列：左＝標誌＋名稱＋版本（按下回模擬考）；中＝主導覽四項（<b>資料夾設定、模擬考、選用功能、共用設定</b>），目前所在頁用深色中性底＋底線，不用藍；右＝外觀切換（跟隨系統→淺色→深色；鈕上顯示<b>目前的模式</b>，稿 v2.35 起不再寫「外觀」）。已開啟的選用功能頁（例如「考生查詢」）排在「模擬考」之後（使用者 2026-11-14 裁示）。<b>「共用設定」在品牌列與頁首工具各留一個</b>（使用者 2026-11-13 裁決：列表、資料夾設定頁沒有頁首工具，兩處都留）。品牌列<b>不黏頂</b>（各寬度皆是），黏頂的只有步驟頁的摘要列。手機 ≤600px：導覽收進「選單」鈕，點開成直式清單，每項 44px 高。</p></header>
     <div class="grid" style="grid-template-columns:1fr">
-      <div class="card"><div class="lab">1280／桌機：導覽四項攤開，目前頁＝模擬考列表</div>
-        <div class="bbframe" style="max-width:1160px"><header class="appbar"><button type="button" class="ab-brand"><span class="ab-logo" aria-hidden="true"><svg viewBox="0 0 34 34" fill="none"><rect x="2" y="2" width="8.5" height="8.5" rx="2" fill="currentColor" opacity=".55"/><rect x="12.75" y="2" width="8.5" height="8.5" rx="2" fill="currentColor" opacity=".55"/><rect x="23.5" y="2" width="8.5" height="8.5" rx="2" fill="currentColor"/><rect x="2" y="12.75" width="8.5" height="8.5" rx="2" fill="currentColor" opacity=".55"/><rect x="12.75" y="12.75" width="8.5" height="8.5" rx="2" fill="currentColor"/><rect x="23.5" y="12.75" width="8.5" height="8.5" rx="2" fill="currentColor" opacity=".55"/><rect x="2" y="23.5" width="8.5" height="8.5" rx="2" fill="currentColor"/><rect x="12.75" y="23.5" width="8.5" height="8.5" rx="2" fill="currentColor" opacity=".55"/><rect x="23.5" y="23.5" width="8.5" height="8.5" rx="2" fill="currentColor" opacity=".55"/></svg></span>模擬考小幫手<span class="ab-ver">v1.0.0</span></button><nav class="ab-nav" aria-label="主導覽"><button type="button">資料夾設定</button><button type="button" aria-current="true">模擬考列表</button><button type="button">選用功能</button><button type="button">共用設定</button></nav><div class="ab-tools"><button type="button" class="btn btn-sm ab-theme">◐ <span class="t">跟隨系統</span></button></div></header></div></div>
+      <div class="card"><div class="lab">1280／桌機：導覽四項攤開，目前頁＝模擬考</div>
+        <div class="bbframe" style="max-width:1160px"><header class="appbar"><button type="button" class="ab-brand"><span class="ab-logo" aria-hidden="true"><svg viewBox="0 0 34 34" fill="none"><rect x="2" y="2" width="8.5" height="8.5" rx="2" fill="currentColor" opacity=".55"/><rect x="12.75" y="2" width="8.5" height="8.5" rx="2" fill="currentColor" opacity=".55"/><rect x="23.5" y="2" width="8.5" height="8.5" rx="2" fill="currentColor"/><rect x="2" y="12.75" width="8.5" height="8.5" rx="2" fill="currentColor" opacity=".55"/><rect x="12.75" y="12.75" width="8.5" height="8.5" rx="2" fill="currentColor"/><rect x="23.5" y="12.75" width="8.5" height="8.5" rx="2" fill="currentColor" opacity=".55"/><rect x="2" y="23.5" width="8.5" height="8.5" rx="2" fill="currentColor"/><rect x="12.75" y="23.5" width="8.5" height="8.5" rx="2" fill="currentColor" opacity=".55"/><rect x="23.5" y="23.5" width="8.5" height="8.5" rx="2" fill="currentColor" opacity=".55"/></svg></span>模擬考小幫手<span class="ab-ver">v1.0.0</span></button><nav class="ab-nav" aria-label="主導覽"><button type="button">資料夾設定</button><button type="button" aria-current="true">模擬考</button><button type="button">選用功能</button><button type="button">共用設定</button></nav><div class="ab-tools"><button type="button" class="btn btn-sm ab-theme">◐ <span class="t">跟隨系統</span></button></div></header></div></div>
       <div class="grid" style="grid-template-columns:1fr">
         <div class="card" style="overflow-x:auto"><div class="lab">820／平板：同桌機，導覽項不換行</div>
-          <div class="bbframe" style="width:780px"><header class="appbar"><button type="button" class="ab-brand"><span class="ab-logo" aria-hidden="true"><svg viewBox="0 0 34 34" fill="none"><rect x="2" y="2" width="30" height="30" rx="6" fill="currentColor"/></svg></span>模擬考小幫手<span class="ab-ver">v1.0.0</span></button><nav class="ab-nav" aria-label="主導覽"><button type="button">資料夾設定</button><button type="button" aria-current="true">模擬考列表</button><button type="button">選用功能</button><button type="button">共用設定</button></nav><div class="ab-tools"><button type="button" class="btn btn-sm ab-theme">◐ <span class="t">跟隨系統</span></button></div></header></div></div>
+          <div class="bbframe" style="width:780px"><header class="appbar"><button type="button" class="ab-brand"><span class="ab-logo" aria-hidden="true"><svg viewBox="0 0 34 34" fill="none"><rect x="2" y="2" width="30" height="30" rx="6" fill="currentColor"/></svg></span>模擬考小幫手<span class="ab-ver">v1.0.0</span></button><nav class="ab-nav" aria-label="主導覽"><button type="button">資料夾設定</button><button type="button" aria-current="true">模擬考</button><button type="button">選用功能</button><button type="button">共用設定</button></nav><div class="ab-tools"><button type="button" class="btn btn-sm ab-theme">◐ <span class="t">跟隨系統</span></button></div></header></div></div>
         <div class="card"><div class="lab">375／手機：收合（左）與展開（右）；版本號隱藏、外觀鈕只留圖示</div>
           <div class="row" style="align-items:flex-start;gap:12px">
             <div class="bbframe" style="width:375px;max-width:100%"><header class="appbar m"><button type="button" class="ab-brand"><span class="ab-logo" aria-hidden="true"><svg viewBox="0 0 34 34" fill="none"><rect x="2" y="2" width="30" height="30" rx="6" fill="currentColor"/></svg></span>模擬考小幫手<span class="ab-ver">v1.0.0</span></button><nav class="ab-nav" aria-label="主導覽"><button type="button">資料夾設定</button></nav><div class="ab-tools"><button type="button" class="btn btn-sm ab-theme">◐</button><button type="button" class="btn btn-sm ab-menu" aria-expanded="false">選單</button></div></header></div>
-            <div class="bbframe" style="width:375px;max-width:100%;min-height:290px"><header class="appbar m open"><button type="button" class="ab-brand"><span class="ab-logo" aria-hidden="true"><svg viewBox="0 0 34 34" fill="none"><rect x="2" y="2" width="30" height="30" rx="6" fill="currentColor"/></svg></span>模擬考小幫手<span class="ab-ver">v1.0.0</span></button><nav class="ab-nav" aria-label="主導覽"><button type="button">資料夾設定</button><button type="button" aria-current="true">模擬考列表</button><button type="button">選用功能</button><button type="button">共用設定</button></nav><div class="ab-tools"><button type="button" class="btn btn-sm ab-theme">◐</button><button type="button" class="btn btn-sm ab-menu" aria-expanded="true">選單</button></div></header></div>
+            <div class="bbframe" style="width:375px;max-width:100%;min-height:290px"><header class="appbar m open"><button type="button" class="ab-brand"><span class="ab-logo" aria-hidden="true"><svg viewBox="0 0 34 34" fill="none"><rect x="2" y="2" width="30" height="30" rx="6" fill="currentColor"/></svg></span>模擬考小幫手<span class="ab-ver">v1.0.0</span></button><nav class="ab-nav" aria-label="主導覽"><button type="button">資料夾設定</button><button type="button" aria-current="true">模擬考</button><button type="button">選用功能</button><button type="button">共用設定</button></nav><div class="ab-tools"><button type="button" class="btn btn-sm ab-theme">◐</button><button type="button" class="btn btn-sm ab-menu" aria-expanded="true">選單</button></div></header></div>
           </div></div>
       </div>
       <div class="card stack"><div class="lab">合併區塊：同一件事一個區塊、區塊內用分隔線上下分區（稿 v2.21 樣板，v2.31 推廣到全站）</div>
@@ -1490,6 +1498,31 @@ body{word-break:keep-all;line-break:strict;overflow-wrap:break-word}code,pre,kbd
       </div>
       <p class="small muted">已知限制：兩個標點之間的一段若本身比一行寬（例如手機寬 375 的「只想改這間教室的模擬考；」），仍會在行尾逐字折；文案撰寫時盡量用逗號把長句切短。</p>
     </div>
+    <div class="card v2112" id="v2112" style="margin-top:16px"><div class="lab">⑪ UI 十二項與補考點名單 Excel 版補畫（D226 §10.65、D227 §10.66，<b>稿 v2.112</b>；照程式 1.31.3 已實作的樣子補稿，非新設計）</div>
+      <p class="small muted"><b>① 品牌列</b>：分頁「模擬考列表」全站改稱「模擬考」；選中分頁＝深色實心（<code>--text</code> 底、<code>--surface</code> 字），其他分頁淡框；不用藍色（藍＝操作色）。本稿頁首品牌列已改。</p>
+      <div class="row" style="gap:6px;flex-wrap:wrap"><span class="box">資料夾設定</span><span class="box" style="background:var(--text);color:var(--surface);border-color:var(--text);font-weight:700">模擬考</span><span class="box">補考</span><span class="box">選用功能</span><span class="box">共用設定</span></div>
+      <p class="small muted" style="margin-top:12px"><b>② 各場考試時間表</b>：「開始」輸入框固定 9em 不縮，「手動」徽章與「取消」鈕在旁邊、可換行；<b>取消＝琥珀 <code>Button kind="warn"</code></b>（琥珀＝待處理／放棄，紅＝刪除，兩者不混）；「結束」粗體 15px。</p>
+      <div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><span class="small" style="min-width:64px"><b>國文</b></span><input class="input" value="08:10" aria-label="示範開始時間" style="width:9em;flex:none"><span class="badge b-warn">手動</span><button type="button" class="btn btn-sm btn-warn">取消</button><span style="font-weight:700;font-size:15px">～ 09:30</span></div>
+      <p class="small muted" style="margin-top:12px"><b>③ 資訊卡（表格改卡片）</b>：數字（<code>td.n</code>）、短文字（<code>td.bx</code>）各一個有框小格，標籤 12px 在格內上方、數字 18px 粗體、短文字 14px 跨兩欄；狀態（<code>td.st</code>）固定在標題列右側；<code>td.late</code> 排最後。摘要格 <code>.stats</code> 的 flex 寫法已被 D228（§10.67，<code>統計格與列表修正稿.html</code>）的網格＋subgrid 取代，這裡不重畫。</p>
+      <div class="box" style="max-width:320px;padding:10px 12px"><div class="row sb"><b>備一</b><span class="badge b-ok">✓ 平</span></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px"><div class="box"><div style="font-size:12px;color:var(--text-2)">考生</div><div style="font-size:18px;font-weight:700">28</div></div><div class="box"><div style="font-size:12px;color:var(--text-2)">座位</div><div style="font-size:18px;font-weight:700">30</div></div><div class="box" style="grid-column:span 2"><div style="font-size:12px;color:var(--text-2)">用途</div><div style="font-size:14px">預備教室（加考）</div></div></div></div>
+      <p class="small muted" style="margin-top:12px"><b>④ 教室清單 <code>RoomList</code></b>（學測、分科、補考、共用設定、精靈同一個）：固定六位置；容器寬 &gt;900px 一列、≤900px 三列、≤480px 四列，順序不變。附加欄只放一種東西（組別或文理組徽章、自習容量、一般／特別）；補考「列入本次」開關在最左。「固定自習教室」一間一小格，名稱左、開關右。原型稿 ③ 已改。</p>
+      <div class="stack" style="gap:8px">
+        <div><div class="small"><b>&gt;900px</b></div><div style="display:grid;grid-template-columns:110px minmax(0,1fr) auto auto auto auto;gap:6px;overflow:hidden"><span class="area">開關／序號</span><span class="area">名稱</span><span class="area">縮圖 9×5</span><span class="area">座位統計</span><span class="area">附加欄</span><span class="area">編輯／刪除</span></div></div>
+        <div><div class="small"><b>≤900px</b></div><div style="display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:6px;max-width:520px;grid-template-areas:'a b c' 'd d f' 'e e e'"><span class="area" style="grid-area:a">開關／序號</span><span class="area" style="grid-area:b">名稱</span><span class="area" style="grid-area:c">縮圖 9×5</span><span class="area" style="grid-area:d">座位統計</span><span class="area" style="grid-area:f">編輯／刪除</span><span class="area" style="grid-area:e">附加欄</span></div></div>
+        <div><div class="small"><b>≤480px</b></div><div style="display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px;max-width:300px;grid-template-areas:'a b' 'c d' 'e e' 'f f'"><span class="area" style="grid-area:a">開關</span><span class="area" style="grid-area:b">名稱</span><span class="area" style="grid-area:c">縮圖</span><span class="area" style="grid-area:d">座位統計</span><span class="area" style="grid-area:e">附加欄</span><span class="area" style="grid-area:f;text-align:right">編輯／刪除</span></div></div>
+        <div><div class="small"><b>固定自習教室</b></div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;max-width:520px"><div class="box row sb" style="min-height:48px"><b>勤班教室</b><span class="small muted">開關</span></div><div class="box row sb" style="min-height:48px"><b>儉班教室</b><span class="small muted">開關</span></div></div></div>
+      </div>
+      <p class="small muted" style="margin-top:12px"><b>⑤ 範例一律放右側欄</b>：③ 的「合併標籤（範例）」與 ④ 的「範例標示」同在右側欄（≥1060px 在右、窄寬在內容之下），原型稿 ③ 已改。<b>⑥ 補考匯出檔</b>：座位格＝座標（右上）＋三行「學號（粗）／班級 座號／姓名」，同字級置中；考程表一個考日一頁（上＝時間地點表、下＝監考表）；Word／列印頁點名單橫式 A4 左右兩組。</p>
+      <div style="display:inline-grid;border:1px solid var(--line);width:120px;background:var(--surface);position:relative;padding:14px 6px 6px;text-align:center;font-size:13px;line-height:1.35"><span style="position:absolute;right:4px;top:2px;font-size:10px;color:var(--text-2)">2-3</span><b>1120507</b><span>溫班 07</span><span>示範生</span></div>
+      <p class="small muted" style="margin-top:12px"><b>D227 補考 ⑦ 下載列</b>：第三顆 <code>FormatButton kind="xls"</code>「下載 Excel（點名單）」；沒勾 O-4 時停用，下方小字「要先勾選 O-4 補考點名單」；可按時寫「將下載 1 個 Excel 檔（O-4 點名單，學校點名單格式）」。Excel 版式見 DESIGN §10.66。</p>
+      <div class="row" style="align-items:flex-start;gap:24px;flex-wrap:wrap">
+        <div class="stack" style="gap:6px"><span class="fmt" style="border-color:var(--fmt-word);background:var(--fmt-word-soft)"><i style="background:var(--fmt-word)">W</i>下載 Word</span><span class="small muted">將下載 6 個 Word 檔案</span></div>
+        <div class="stack" style="gap:6px"><span class="fmt" style="border-color:var(--fmt-pdf);background:var(--fmt-pdf-soft)"><i style="background:var(--fmt-pdf)">PDF</i>下載 PDF（開啟列印頁）</span><span class="small muted">將開啟 1 個列印頁（共 12 頁）</span></div>
+        <div class="stack" style="gap:6px"><span class="fmt" style="border-color:var(--fmt-xls);background:var(--fmt-xls-soft)"><i style="background:var(--fmt-xls)">X</i>下載 Excel（點名單）</span><span class="small muted">將下載 1 個 Excel 檔（O-4 點名單，學校點名單格式）</span></div>
+        <div class="stack" style="gap:6px"><span class="fmt" style="border-color:var(--line);background:var(--sunken);color:var(--text-3);border-style:dashed"><i style="background:var(--line-2)">X</i>下載 Excel（點名單）</span><span class="small muted">沒勾 O-4：要先勾選 O-4 補考點名單</span></div>
+      </div>
+    </div>
     <div class="card" id="v2102" style="margin-top:16px"><div class="lab">⑩ 四項版面定案（#501、#586／#641、#640、#642，<b>稿 v2.102</b>；D214；DESIGN §10.61）</div>
       <p class="small muted"><b>①#501 分科 ④ 時程候選卡</b>：1280 寬主欄內寬約 520px，原 <code>minmax(280px)</code> 容不下兩欄（2×280+12＝572），掉成一欄直排；改候選卡專用 <code>.mgrid.cands</code>（<code>minmax(240px)</code>），1280／768 都是 2×2（A、B／C、D），375 單欄（使用者已接受）。<br><b>②#586／#641 整合標籤多人座位</b>：每人一區「編號（大字、粗體、≥12pt，整張最大）／班級｜姓名（編號的一半，6～10pt）／科目」三層；人數多放不下才退回編號與姓名同行（編號仍 ≥12pt）。單人維持一般大小一格（D205 不變）。<br><b>③#640 統計表時段欄</b>：有起訖時間時欄寬加到放得下「時段一 08:30–10:10」單行，欄寬由第一欄（第幾天／日期）讓出，表總寬不變；沒填時間維持 18mm。<br><b>④#642 班級資料</b>：容器 ≤900px 的小卡改左右並排（每張 ≥232px：640 寬 2 欄、375 寬 1 欄），12 色 6×2。</p>
       <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:520px">
@@ -1687,14 +1720,14 @@ body{word-break:keep-all;line-break:strict;overflow-wrap:break-word}code,pre,kbd
         <div class="bt"><button class="btn">整組以考試名單為準</button><button class="btn">整組以學生名單為準</button></div></div>
       <p class="small muted">每組可展開看逐筆明細；逐筆選擇與「套用 N 筆核對結果」沿用 v2.35。375 寬時批次鈕直排各佔一行、高度 ≥44px。</p></div>
 
-    <div class="card" style="margin-top:16px"><div class="lab">② #206 取代共用學生名單的確認，與模擬考列表卡片</div>
+    <div class="card" style="margin-top:16px"><div class="lab">② #206 取代共用學生名單的確認，與模擬考卡片</div>
       <div class="g2">
         <div class="b"><h4>確認對話框</h4>
           <div>取代共用學生名單後，<b>會使 3 個已排座的模擬考過期</b>：</div>
           <ul style="margin:6px 0 0;padding-left:18px;font-size:14px"><li>115 學測第 1 次</li><li>115 學測第 2 次</li><li>115 分科第 7 次</li></ul>
           <div class="small muted" style="margin-top:6px">過期的模擬考要重新排座才能下載。</div>
           <div class="bt"><button class="btn">取消</button><button class="btn pri">取代名單</button></div></div>
-        <div class="b"><h4>模擬考列表卡片</h4>
+        <div class="b"><h4>模擬考卡片</h4>
           <div style="font-weight:700">115 學測第 1 次 <span class="badge b-warn">名單已更動</span></div>
           <div class="small muted">考生 412 人（建立時的人數）</div>
           <div class="small muted" style="margin-top:6px">人數<b>保留建立當時的數字</b>，不隨共用名單改變；名單被改過就加「名單已更動」徽章（琥珀，同過期色語彙，字樣＋顏色）。</div></div>
@@ -1741,13 +1774,13 @@ body{word-break:keep-all;line-break:strict;overflow-wrap:break-word}code,pre,kbd
           <p class="small muted">全站原生 <code>&lt;details&gt;</code>、<code>More</code>、自寫展開鈕<b>一律「標題 ＋ 空一格 ＋ ▾／▴」</b>（符號在文字後、同色）。<code>summary</code> 與展開鈕點擊高度 ≥ 44px。<b>例外</b>：<code>⋯</code> 選單（<code>.moremenu</code>）不加。教室列「▸ 編輯座位／▾ 收合座位」維持（使用者 2026-11-18 截圖指定）。</p></div></div>
       <div class="card"><div class="lab">③ .retbar 回到原頁列</div>
         <div class="stack">
-          <div class="retbar2"><button class="btn btn-sm" type="button">← 回到 模擬考列表</button></div>
+          <div class="retbar2"><button class="btn btn-sm" type="button">← 回到 模擬考</button></div>
           <p class="small muted">有來源頁才出現（共用設定、考生查詢、對帳、覆寫、預備教室、精靈、新增考試頁）。<code>position:sticky; top:0; z-index:5</code>、不透明 <code>--bg</code> 底（內容捲過時不穿透）、底線 <code>1px --line</code>、內距 8px 0、一顆「← 回到 ○○」鈕（寫不出頁名才寫「← 回到上一頁」，D165 第 4 列）；手機整列高 ≤ 52px。</p></div></div>
       <div class="card"><div class="lab">④ 危險操作區（共用設定最下方）</div>
         <div class="stack">
           <div class="dz"><h3 style="margin:0">危險操作</h3><p class="small muted">按下去不會立刻執行，先跳出確認視窗。</p><div class="row"><button class="btn btn-ao" type="button">新學年重置</button><button class="btn btn-danger" type="button">全部重置</button></div></div>
           <p class="small muted"><b>定案與施工版不同處</b>：區塊加危險色虛線外框（<code>1.5px dashed --danger-line</code>、<code>--danger-soft</code> 淡底），讓使用者一眼知道這區不一樣；<b>兩顆鈕分層</b>——「新學年重置」（保留較多、較常用）用主色外框 accent-outline，「全部重置」才用紅色 danger；兩顆都走 <code>ConfirmButton</code>、確認視窗按鈕紅色實心、不輸入文字。</p></div></div>
-      <div class="card"><div class="lab">⑤ 列表選取方塊與展開鈕（模擬考列表）</div>
+      <div class="card"><div class="lab">⑤ 列表選取方塊與展開鈕（模擬考）</div>
         <div class="stack">
           <div class="exr"><span class="chk" role="img" aria-label="未選取"></span><div><b>115 學年度學測模擬考 第四次</b><div class="small muted">2026-12-14（一）～12-15（二）　學測</div></div></div>
           <div class="exr on"><span class="chk on" role="img" aria-label="已選取">✓</span><div><b>115 學年度學測模擬考 第三次</b><div class="small muted">2026-11-02（一）　學測</div></div></div>
