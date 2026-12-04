@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>模擬考原型 稿 v2.112</title>
+<title>模擬考原型 稿 v2.113</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2212,11 +2212,13 @@ span.chk.on{background:var(--cbx-on-bg);border-color:var(--cbx-on-line);color:va
   function astRoomRow(r){
     var A=astInit(),n=aSeats(r),off=aOff(r),sc=aStudy(r),open=A.exp===r.key,raised=r.scap!=null&&r.scap>n;
     var tag=r.kind==='c'?'<span class="no rbadge" data-c="'+cc(r.c)+'" aria-hidden="true">'+CNAME[r.c]+'</span>':'<span class="no rbadge" aria-hidden="true">綜</span>';
-    var sw=r.kind==='k'?'<button type="button" class="btn btn-sm" data-act="ast_comp" data-k="'+r.key+'" aria-pressed="'+r.on+'">'+(r.on?'本次可用 ✓':'本次不用')+'</button>':'<span class="badge">'+(r.grp==='sci'?'理組教室':'文組教室')+'</span>';
-    return '<div class="rw"><div class="roomrow astrow'+(r.kind==='k'&&!r.on?' off':'')+'"><div class="row" style="flex-wrap:nowrap;gap:8px">'+tag+'<b>'+esc(r.name)+'</b></div><div>'+sw+'</div>'+
-      '<div class="info">座位 <b>'+(r.depths.reduce(function(a,b){return a+b},0))+'</b>・停用 <b>'+off+'</b>・可排 <b>'+n+'</b><br><span class="small muted">'+r.depths.length+' 排，深位 '+(Math.min.apply(null,r.depths)===Math.max.apply(null,r.depths)?'每排 '+r.depths[0]:'每排不同（'+r.depths.join('、')+'）')+'</span></div>'+
-      '<div class="field" style="gap:2px"><span class="small muted">自習容量（預設＝可排座位）</span><div class="stepper"><button class="icon-btn" data-act="ast_scap" data-k="'+r.key+'" data-d="-1" aria-label="自習容量減一">−</button><output>'+sc+'</output><button class="icon-btn" data-act="ast_scap" data-k="'+r.key+'" data-d="1" aria-label="自習容量加一">＋</button></div>'+(raised?'<span class="badge b-warn">已手動調高 +'+(sc-n)+'</span>':(r.scap!=null&&r.scap<n?'<span class="badge">已調低 '+(sc-n)+'</span>':'<span class="small muted">＝可排座位</span>'))+'</div>'+
-      '<div class="row" style="flex-wrap:nowrap"><button class="btn btn-sm'+(open?' btn-primary':'')+'" data-act="ast_edit" data-k="'+r.key+'" aria-expanded="'+open+'">'+(open?'收合座位圖':'編輯座位圖')+'</button>'+(r.scap!=null?'<button class="btn btn-sm btn-ghost" data-act="ast_scapreset" data-k="'+r.key+'">自習容量還原</button>':'')+'</div></div>'+(open?astEditor(r):'')+'</div>'}
+    var on=r.kind!=='k'||r.on,tot=r.depths.reduce(function(a,b){return a+b},0),same=Math.min.apply(null,r.depths)===Math.max.apply(null,r.depths);
+    var sw='<div class="sw swcol swf"><span class="cap">'+(r.kind==='k'?'本次可用':'列入本次')+'</span><span class="swrow">'+(r.kind==='k'?'<button type="button" class="btn btn-sm" data-act="ast_comp" data-k="'+r.key+'" aria-pressed="'+on+'">'+(on?'已列入':'未列入')+'</button>':'<span class="st">已列入</span>')+'</span></div>';
+    return '<div class="rw"><div class="roomrow'+(on?'':' off')+'">'+sw+'<div class="rr-nm row" style="flex-wrap:nowrap;gap:8px">'+tag+'<b>'+esc(r.name)+'</b></div>'+
+      '<div class="roomcfg small">'+r.depths.length+' 排 × '+(same?r.depths[0]:r.depths.join('、'))+' 深位</div>'+
+      '<div class="info">座位 <b>'+tot+'</b>・停用 <b>'+off+'</b>・可排 <b>'+n+'</b></div>'+
+      '<div class="rr-x">'+(r.kind==='c'?'<span class="badge">'+(r.grp==='sci'?'理組教室':'文組教室')+'</span>':'')+'<span class="small muted">自習容量</span><div class="stepper"><button class="icon-btn" data-act="ast_scap" data-k="'+r.key+'" data-d="-1" aria-label="自習容量減一">−</button><output>'+sc+'</output><button class="icon-btn" data-act="ast_scap" data-k="'+r.key+'" data-d="1" aria-label="自習容量加一">＋</button></div>'+(raised?'<span class="badge b-warn">已手動調高 +'+(sc-n)+'</span>':(r.scap!=null&&r.scap<n?'<span class="badge">已調低 '+(sc-n)+'</span>':'<span class="small muted">＝可排座位</span>'))+'</div>'+
+      '<div class="btnrow" style="flex-wrap:nowrap"><button class="btn btn-sm'+(open?' btn-primary':'')+'" data-act="ast_edit" data-k="'+r.key+'" aria-expanded="'+open+'">'+(open?'收合座位圖':'編輯座位圖')+'</button>'+(r.scap!=null?'<button class="btn btn-sm btn-ghost" data-act="ast_scapreset" data-k="'+r.key+'">自習容量還原</button>':'')+'</div></div>'+(open?astEditor(r):'')+'</div>'}
   function astV3(){
     var A=astInit(),g=astGet(A.mode),cs=A.rooms.filter(function(r){return r.kind==='c'}),ks=A.rooms.filter(function(r){return r.kind==='k'});
     var sci=0,art=0;cs.forEach(function(r){if(r.grp==='sci')sci+=aSeats(r);else art+=aSeats(r)});
