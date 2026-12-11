@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>模擬考設計系統 稿 v2.113</title>
+<title>模擬考設計系統 稿 v2.115</title><meta name="claude:search" content="考務網頁 App 的設計系統頁：色彩、字級、按鈕、提示條、表格、座位圖與各版次元件規格一覽，含字級明文例外清單。像一份 UI 元件與樣式指南。">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -546,7 +546,7 @@ span.chk.on{background:var(--cbx-on-bg);border-color:var(--cbx-on-line);color:va
 </style>
 
 <div class="top">
-  <span class="brand">模擬考小幫手 設計系統 <span class="badge b-acc">稿 v2.112・2026-11-30</span></span>
+  <span class="brand">模擬考小幫手 設計系統 <span class="badge b-acc">稿 v2.115・2026-12-11</span></span>
   <nav class="toc" aria-label="目錄">
     <a href="#color">色彩</a><a href="#type">字型</a><a href="#base">間距圓角</a><a href="#comp">元件</a><a href="#steps">步驟導覽</a><a href="#special">專屬元件</a><a href="#ast">分科新模型</a><a href="#ast2">分科下一批</a><a href="#paper">座位表與標籤</a><a href="#paper36">輸出補強 v2.36</a><a href="#paper36b">名單與教室 v2.36</a><a href="#brandbar">品牌列</a><a href="#footer">頁尾</a><a href="#align">對位測試頁</a><a href="#v275">v2.75 納入</a><a href="#open">待確認</a>
   </nav>
@@ -1499,6 +1499,7 @@ body{word-break:keep-all;line-break:strict;overflow-wrap:break-word}code,pre,kbd
       <p class="small muted">已知限制：兩個標點之間的一段若本身比一行寬（例如手機寬 375 的「只想改這間教室的模擬考；」），仍會在行尾逐字折；文案撰寫時盡量用逗號把長句切短。</p>
     </div>
 <div class="card" id="v2113" style="margin-top:16px"><div class="lab">⑫ 字級明文例外（使用者 2026-11-30 裁示；D231，<b>稿 v2.113</b>；畫面不改）</div><div style="font-size:12px">12px：.ut .thb｜D226 資訊卡格內標籤｜D230 堆疊座位圖軸標、X／鎖角標</div><div style="font-size:15px">15px：D226 時間表卡標題與結束時間｜D228 統計數字單位</div><div style="font-size:17px">17px：.sh</div></div>
+<div class="card" id="v2115" style="margin-top:16px"><div class="lab">⑬ 字級明文例外追加（使用者 2026-12-05 裁示「D231 範圍外的 12／15／16px 也列明文例外」；D233，<b>稿 v2.115</b>；畫面不改）</div><p class="small muted">只認下列選擇器（程式 1.31.3 的 <code>src/styles/app.css</code>），新畫面仍只用四級 26／18／14／13。</p><div style="font-size:12px">12px：品牌列版號 .ab-ver｜下一步鈕副標 .stepdock .dock-sub｜表格變小卡的欄名 .rt-t td::before、.rt-mx td::before、.ut td::before｜小卡數字註 .rt-cells small｜提示圖示 .rc-ico｜分科教室用途格內小字 .ut td button span｜座位圖圖例 .kind-legend｜座位圖格內班級姓名 .cell .meta、講臺 .podium、圖標副標 .chart-title small、抽離座位表標示 .chart.pull .cell .mk</div><div style="font-size:15px">15px：預備教室標籤預覽標題 .plbl .plh｜手機選單內導覽鈕 .ab-nav button（≤720px）</div><div style="font-size:16px">16px：表格變小卡的標題列 .rt-t td.ti｜小卡標題 .rt-card .rt-ti｜堆疊座位圖選取卡粗體 .sq-pick b</div></div>
     <div class="card v2112" id="v2112" style="margin-top:16px"><div class="lab">⑪ UI 十二項與補考點名單 Excel 版補畫（D226 §10.65、D227 §10.66，<b>稿 v2.112</b>；照程式 1.31.3 已實作的樣子補稿，非新設計）</div>
       <p class="small muted"><b>① 品牌列</b>：分頁「模擬考列表」全站改稱「模擬考」；選中分頁＝深色實心（<code>--text</code> 底、<code>--surface</code> 字），其他分頁淡框；不用藍色（藍＝操作色）。本稿頁首品牌列已改。</p>
       <div class="row" style="gap:6px;flex-wrap:wrap"><span class="box">資料夾設定</span><span class="box" style="background:var(--text);color:var(--surface);border-color:var(--text);font-weight:700">模擬考</span><span class="box">補考</span><span class="box">選用功能</span><span class="box">共用設定</span></div>
