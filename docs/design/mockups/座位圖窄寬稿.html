@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>座位圖窄寬稿 稿 v2.111</title>
+<title>座位圖窄寬稿 稿 v2.114</title><meta name="claude:search" content="考場座位圖在不同螢幕寬度下的設計稿。手機等窄寬把座位圖改成一排一列堆疊、點格看資料；桌機寬把步驟頁改兩欄讓座位圖顯示原圖。含規格表、版面示意與假資料座位圖。">
 <style>/* 模擬考小幫手 design tokens（M1 定案）。沿用座位小幫手 v3.4.0，只加班級六色與標示色。只用十六進位色碼（匯出函式庫不吃 oklch）。 */
 :root{
   --bg:#F5F2EA; --surface:#FFFDF8; --sunken:#F1EDE3;
@@ -1455,6 +1455,14 @@ h1{font-size:22px}h2{font-size:18px;margin:28px 0 8px}
 .fr{border:1px solid var(--line-2);border-radius:var(--r-lg);background:var(--surface);padding:14px}
 .fr>.cap{font-size:13px;font-weight:700;margin:0 0 8px;color:var(--text-2)}
 .f343{width:375px;max-width:100%}.f540{width:572px;max-width:100%}
+/* ===== 稿 v2.114（D232，#685）：桌機寬第 ⑤ 步用兩欄版面，座位圖外框約 800px，原圖不縮；只有窄的才逐排堆疊 ===== */
+.lay{display:grid;gap:8px;width:100%;max-width:560px;font-size:12px;font-weight:700;color:var(--text-2)}
+.lay>div{border:1px dashed var(--line-2);border-radius:var(--r-sm);background:var(--sunken);padding:6px 8px;min-height:44px;display:flex;align-items:center;justify-content:center;text-align:center}
+.lay>.mainc{background:var(--accent-soft);border:1px solid var(--accent-line);color:var(--accent-ink);min-height:120px}
+.lay.l3{grid-template-columns:108fr 300fr 135fr}
+.lay.l2{grid-template-columns:108fr 435fr}.lay.l2>.sider{grid-column:1/-1}
+.f800{width:830px;max-width:100%}
+.f800 .chartfit{container-type:inline-size;width:100%}
 /* ===== 稿 v2.111 方案 B：容器 ≤560px 的逐排堆疊座位圖（只在窄寬出現；≥561px 維持現有座位圖） ===== */
 .sq{container-type:inline-size;width:100%}
 .sq-in{display:grid;gap:6px}
@@ -1481,7 +1489,8 @@ table.rules{border-collapse:collapse;font-size:13px;width:100%}
 table.rules td,table.rules th{border:1px solid var(--line-2);padding:6px 8px;text-align:left;vertical-align:top}
 table.rules th{background:var(--sunken);width:190px}
 </style>
-<header class="card" style="margin:0 0 16px"><h1 style="margin:0">座位圖窄寬稿 <span class="badge">稿 v2.111・2026-11-28</span></h1>
+<header class="card" style="margin:0 0 16px"><h1 style="margin:0">座位圖窄寬稿 <span class="badge">稿 v2.114・2026-12-11</span></h1>
+<p class="note" style="margin-top:6px"><b>稿 v2.114（2026-12-11，D232）</b>：Issue #685——使用者 2026-12-05 裁示「桌機顯示原圖，只有窄的才逐排堆疊」。做法見下方 ⑥：第 ⑤ 步在桌機改用兩欄版面（右側欄移到主欄下方），座位圖外框約 800px、原圖不縮；逐排堆疊的判斷（外框 ≤560px）不變。另補 #667：375 寬 7 深位格寬 29.3px，使用者 2026-12-05 接受為例外（見 ③ 點擊區）。①～⑤ 為 v2.111 原稿（使用者 2026-11-29 已核可，程式 1.31.3 已實作）。</p>
 <p class="note" style="margin-top:6px">Issue #667（分科 ⑤ 考場座位圖預覽；測試員 2026-11-28 複測 1.31.1：375 寬縮放約 0.36、圖內字約 4px 不可讀）。使用者 2026-11-28 以問題卡裁示<b>方案 B：容器 ≤560px 逐排堆疊，≥561px 維持現圖，不破 D168、不加橫向捲動</b>。本稿只畫 B 的長相；使用者核可前不實作。全部為假資料。</p></header>
 
 <section class="card stack"><h2 style="margin:0">① 為什麼要改：現況 375 寬</h2>
@@ -1497,11 +1506,11 @@ table.rules th{background:var(--sunken);width:190px}
 
 <section class="card stack" style="margin-top:16px"><h2 style="margin:0">③ 規格</h2>
 <table class="rules"><tbody>
-<tr><th>斷點</th><td>座位圖外框容器寬 ≤560px 用 B（CSS 容器查詢）；≥561px 維持現有座位圖與等比縮放（D168①）。不用視窗寬。</td></tr>
+<tr><th>斷點</th><td>座位圖外框容器寬 ≤560px 用 B（CSS 容器查詢）；≥561px 維持現有座位圖與等比縮放（D168①）。不用視窗寬。<b>v2.114（D232）</b>：判斷條件不變；桌機寬（視窗 &gt;1060px）第 ⑤ 步改用兩欄版面讓外框變寬（約 800px），所以桌機一定落在 ≥561px，見 ⑥。</td></tr>
 <tr><th>方向與軸</th><td><b>一排一列、第 1 排在最上</b>；列首標「第N排」（13px 粗體）。上方一條深位軸標「深位 1 … N」（12px），<b>深位 1 靠講臺</b>、在左；講臺以一條「講　台」橫帶放在軸上方。排數、深位數隨教室設定，不寫死 7×8。</td></tr>
 <tr><th>格內容</th><td>只印<b>座號兩碼</b>（14px 粗體，等寬數字）；不印班級、姓名（格寬約 32～60px 放不下姓名，又不縮到 12px 以下）。底色照現圖座位分類（D222～D225，一般考生白底）；「X」標示以右上角標 12px 呈現；空位照現圖斜紋格。</td></tr>
 <tr><th>看全名</th><td>點格→格內出 3px 主色外框，下方<b>選取卡</b>顯示「第N排－深位M」「班級 座號 姓名」「標示」。再點同一格取消；沒選取時選取卡顯示「點一格看詳細資料」。格本身沿用現有 aria-label／title。步驟 ⑥ 的個別覆寫（現為點格開啟）在 B 改為選取卡上的「個別覆寫」按鈕。</td></tr>
-<tr><th>點擊區</th><td>格高 44px；<b>寬度 32～43px，低於設計規範的 44px</b>：8 個深位擠在約 270px 內，寬度也要 44px 就放不下。這是唯一例外，請使用者確認。</td></tr>
+<tr><th>點擊區</th><td>格高 44px；<b>寬度 32～43px，低於設計規範的 44px</b>：8 個深位擠在約 270px 內，寬度也要 44px 就放不下。這是唯一例外（使用者 2026-11-29 核可）。<b>v2.114 補（#667）</b>：測試員實測 375 寬、7 個深位時格寬 29.3px，低於上述 32px；使用者 2026-12-05 接受為例外，不改版面。逐排堆疊格寬下限以 29px 計（格高仍 44px）。</td></tr>
 <tr><th>圖例</th><td>沿用底色圖例與 X／＋ 圖例元件，放圖下方整列換行，字 13px。</td></tr>
 <tr><th>不動的東西</th><td>≥561px 的座位圖、列印頁與 Word／PDF 匯出（不是這個元件）、座位資料與排座演算法。</td></tr>
 </tbody></table></section>
@@ -1518,7 +1527,27 @@ table.rules th{background:var(--sunken);width:190px}
 </tbody></table></section>
 
 <section class="card stack" style="margin-top:16px"><h2 style="margin:0">⑤ 待使用者確認</h2>
+<p class="note">（v2.111 的三題，使用者 2026-11-29 已全部核可，保留原文供查。）</p>
 <ol style="margin:0;padding-left:20px;font-size:14px;line-height:1.7"><li>格內只印座號、姓名要點格才看到，可以嗎？（備案：格高加到 56px 多印姓名第一字，仍看不到全名。）</li><li>手機點擊區寬度例外（32～43px）可以嗎？</li><li>D168① 的「座位表等比縮進」在 ≤560px 改為逐排堆疊，可以修訂嗎？</li></ol></section>
+
+<section class="card stack" style="margin-top:16px"><h2 style="margin:0">⑥ 桌機寬：第 ⑤ 步改兩欄，座位圖顯示原圖（稿 v2.114，D232，#685）</h2>
+<p class="note">現況（1.31.3）：桌機 1280／1920 的步驟頁是三欄〔左側步驟欄 208｜主欄｜右側欄 260〕，整頁最寬 1160px，主欄只剩約 600px，座位圖外框約 520px，落入「≤560px 逐排堆疊」，桌機反而看不到原圖。</p>
+<div class="frames">
+<div class="fr f540"><p class="cap">現況：桌機三欄，外框約 520px → 逐排堆疊</p>
+<div class="lay l3"><div>左側步驟欄<br>208px</div><div class="mainc">主欄（第 ⑤ 步）<br>座位圖外框約 520px</div><div class="sider">右側欄<br>下一步＋說明<br>260px</div></div></div>
+<div class="fr f540"><p class="cap">改後：第 ⑤ 步兩欄，外框約 800px → 原圖</p>
+<div class="lay l2"><div>左側步驟欄<br>208px</div><div class="mainc">主欄（第 ⑤ 步）<br>座位圖外框約 800px，原圖不縮</div><div class="sider">右側欄（下一步＋說明）移到主欄下方、整列</div></div></div>
+</div>
+<table class="rules"><tbody>
+<tr><th>做法</th><td>只在<b>第 ⑤ 步</b>（學測／會考 Step5、分科 AstStep5，含抽離考試的預備教室座位表）把步驟頁換成既有的兩欄版面 <code>.ws.wide</code>〔208｜主欄〕；右側欄（StepDock「下一步」與 StepSide 說明）移到主欄下方，<b>整列</b>（<code>grid-column:1/-1</code>）、<b>不黏頂</b>（<code>position:static</code>）。這就是視窗 ≤1060px 時已有的排法，只是第 ⑤ 步在桌機也這樣排。其他步驟維持三欄。</td></tr>
+<tr><th>寬度</th><td>整頁最寬 1160px：主欄約 1112−208−20＝884px，扣卡片內距後座位圖外框約 800px（施工以實測為準）。8 橫排 × 每格 90px＋深位軸約 760px，<b>不縮放</b>；抽離考試座位表每格 104px、8 排約 860px，縮約 0.93，仍是原圖（座號約 23px、姓名約 12px）。</td></tr>
+<tr><th>判斷條件</th><td><b>不變</b>：仍量座位圖外框容器寬，≤560px 逐排堆疊、≥561px 原圖（D230）。不改用視窗寬，理由：分科 ⑤、預備教室頁等外框寬不同，量外框最準。</td></tr>
+<tr><th>各寬度結果</th><td>1920／1280（桌機）：外框約 800px → 原圖（本次改的）。1060～769：已是兩欄，外框約 610～640px → 原圖（不變）。768 以下側欄收起，外框 ≤560px → 逐排堆疊（不變）。</td></tr>
+<tr><th>被否決</th><td>A：照字面維持桌機也堆疊（不符使用者裁示）。B1：改用視窗寬判斷、外框維持 520px 硬放原圖：8 排要縮到約 0.68，姓名約 8px，低於 12px 字級下限。B2：把門檻降到 480px：同樣只是縮小的原圖，字太小。</td></tr>
+<tr><th>不動的東西</th><td>逐排堆疊元件本身、≤560px 的排法、列印頁與 Word／PDF 匯出、其他步驟的三欄版面、座位資料與排座演算法。</td></tr>
+</tbody></table>
+<div class="frames"><div class="fr f800"><p class="cap">改後桌機外框約 800px 的座位圖（假資料，7 排 × 8 深位）</p><div class="chartfit" id="wide"></div></div></div>
+</section>
 
 <script>
 const R=7,D=8;
@@ -1526,13 +1555,14 @@ const kinds=[null,null,null,null,'sci-both','lib-sci',null,'lib-a'];
 const seats=[];let n=0;
 for(let r=1;r<=R;r++)for(let d=1;d<=D;d++){n++;seats.push({r,d,empty:n>50,no:String(n).padStart(2,'0'),cls:'30'+(1+(n%3)),name:'測試生'+String(n).padStart(2,'0'),k:kinds[n%8],x:n===9||n===22||n===37});}
 const seat=(r,d)=>seats.find(s=>s.r===r&&s.d===d);
-(function(){const h=document.getElementById('cur');let g='';
+function chart(id,wide){const h=document.getElementById(id);let g='';
 for(let d=D;d>=1;d--)for(let r=1;r<=R;r++){const s=seat(r,d);g+=s.empty?'<div class="cell empty-seat"><span class="co"></span></div>':'<div class="cell '+(s.x?'mk-x':'')+'" '+(s.k?'data-k="'+s.k+'"':'')+'><span class="co">0'+r+'0'+d+'</span><span class="no">30'+s.no+'</span><span class="meta"><span class="tg">'+s.cls+'</span>'+s.name+'</span>'+(s.x?'<span class="mks"><span class="mk">X 化學</span></span>':'')+'</div>';}
 const ay=Array.from({length:D},(_,i)=>'<span>'+(D-i)+'</span>').join('');
 const ax=Array.from({length:R},(_,i)=>'<span>第'+(i+1)+'排</span>').join('');
-h.innerHTML='<div class="chart"><div class="chart-wrap"><div class="chart-title">測試教室 A<small>分科 ⑤ 預覽（假資料）</small></div><div class="axis-y" style="grid-template-rows:repeat('+D+',var(--ch))">'+ay+'</div><div><div class="cg" style="grid-template-columns:repeat('+R+',var(--cw))">'+g+'</div><div class="axis-x" style="grid-template-columns:repeat('+R+',var(--cw));margin-top:4px">'+ax+'</div></div><div class="podium-bar">講　台</div></div></div>';
-const c=h.firstElementChild;function fit(){c.style.zoom='';const w=c.firstElementChild.offsetWidth;const z=Math.min(1,(h.clientWidth-2)/w);if(h.clientWidth<10)return;c.style.zoom=z;h.parentElement.querySelector('.cap').textContent='現況（縮放 '+z.toFixed(2)+'，格內字約 '+(12*z).toFixed(1)+'px，不可讀）';}fit();window.addEventListener('load',fit);window.addEventListener('resize',fit);
-})();
+h.innerHTML='<div class="chart"'+(wide?' style="--cw:90px;--ch:104px"':'')+'><div class="chart-wrap"><div class="chart-title">測試教室 A<small>分科 ⑤ 預覽（假資料）</small></div><div class="axis-y" style="grid-template-rows:repeat('+D+',var(--ch))">'+ay+'</div><div><div class="cg" style="grid-template-columns:repeat('+R+',var(--cw))">'+g+'</div><div class="axis-x" style="grid-template-columns:repeat('+R+',var(--cw));margin-top:4px">'+ax+'</div></div><div class="podium-bar">講　台</div></div></div>';
+const c=h.firstElementChild;function fit(){c.style.zoom='';const w=c.firstElementChild.offsetWidth;const z=Math.min(1,(h.clientWidth-2)/w);if(h.clientWidth<10)return;c.style.zoom=z;h.parentElement.querySelector('.cap').textContent=wide?'改後桌機外框約 800px（此處外框 '+h.clientWidth+'px，縮放 '+z.toFixed(2)+'；外框 ≥760px 時為 1.00＝原圖）':'現況（縮放 '+z.toFixed(2)+'，格內字約 '+(12*z).toFixed(1)+'px，不可讀）';}fit();window.addEventListener('load',fit);window.addEventListener('resize',fit);
+}
+chart('cur',false);chart('wide',true);
 function mk(id){const root=document.getElementById(id);let sel=null;
 function rowsHtml(){let h='<div class="sq-podium">講　台</div><div class="sq-axis" style="--d:'+D+'"><span class="lab" style="white-space:nowrap">深位→</span>'+Array.from({length:D},(_,i)=>'<span>'+(i+1)+'</span>').join('')+'</div><div class="sq-grid">';
 for(let r=1;r<=R;r++){h+='<div class="sq-row" style="--d:'+D+'"><div class="sq-rowlab">第'+r+'排</div>';
