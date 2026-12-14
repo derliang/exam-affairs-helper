@@ -218,7 +218,7 @@ table.list th { background: #eee }
 table.tbl td { height: 9mm }
 table.tbl tr.total td { font-weight: 700; background: #f4f4f4 }
 .sheet.land table.tbl th, .sheet.land table.tbl td { height: var(--rh); padding: 0 1.5mm; font-size: var(--rp); text-align: center; vertical-align: middle }
-.sheet.land h1 { font-size: 14pt; margin: 0 0 .8mm }
+.sheet.land h1 { font-size: 14pt; margin: 0 0 1.2mm }
 .sheet.land p.lg { font-size: 8pt; margin: 0 0 1.5mm }
 .sheet.land { break-after: auto; min-height: 190mm }
 .sheet.land + .sheet.land { break-before: page }
@@ -228,6 +228,8 @@ table.tbl td.k-exam { font-weight: 700 }
 table.tbl td.k-study { background: #d9d9d9 }
 table.tbl td.k-multi { background: #fff4c2; font-weight: 700 }
 .sheet.a4 p.lg { font-size: 9.5pt; color: #6b6657; text-align: center; margin: -2mm 0 3mm }
+/* D234（Issue 712）：橫式注意事項不可被上面的直式設定蓋掉（負邊距會壓住大標題） */
+.sheet.a4.land p.lg { font-size: 8pt; margin: 0 0 1.2mm }
 .sheet.a4 p.sub { font-size: 12pt; text-align: center; margin: 0 0 4mm }
 footer { font-size: 8pt; color: #555; text-align: right; margin-top: 3mm }
 

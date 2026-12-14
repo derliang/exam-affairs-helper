@@ -44,3 +44,12 @@ describe('考程表一頁兩張表', () => {
     expect(html.indexOf('補考時間、地點表')).toBeLessThan(html.indexOf('補考監考表'));
   });
 });
+
+describe('橫式列印頁行距（Issue 712、D234）', () => {
+  it('橫式注意事項 8pt、不用負邊距，不壓住大標題', () => {
+    const t: TablePageModel = { kind: 'table', landscape: true, title: '補考時間、地點表', heads: ['節次', 'A'], widths: [1, 1], rows: [['第一節', 'x']] };
+    const html = renderHtml({ ordered: [t] }, { generatedAt: '2026-12-14T00:00:00Z', dataVersion: 'x' } as never);
+    expect(html).toContain('.sheet.land h1 { font-size: 14pt; margin: 0 0 1.2mm }');
+    expect(html).toContain('.sheet.a4.land p.lg { font-size: 8pt; margin: 0 0 1.2mm }');
+  });
+});
