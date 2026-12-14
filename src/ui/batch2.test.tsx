@@ -168,6 +168,7 @@ describe('G6／G33 隨時可見的前後導覽', () => {
     expect(readFileSync('src/ui/App.tsx', 'utf8')).toContain("class={step === 5 ? 'ws wide' : 'ws'}");
     expect(css).toContain('.ws.wide .side-r{grid-column:1/-1;position:static}');
     expect(css).toContain('.ws.wide .side-r .stepdock{position:fixed');
+    expect(css).toContain('.ws.wide .side-r .stepdock .dock-note{width:100%;max-width:720px;justify-self:center}'); // D235
   });
   it.each(KINDS)('%s：按鈕文字、上一步、待處理說明但仍可按（不停用）', (kind) => {
     const { doc, exam } = docWith(kind, [10, 10, 10]);

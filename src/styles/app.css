@@ -1005,6 +1005,8 @@ details.more{font-size:14px;color:var(--text-2)}details.more summary{cursor:poin
 .ws.wide .side-r .stepdock{position:fixed;left:0;right:0;bottom:0;z-index:30;border-radius:0;border-inline:0;border-bottom:0;padding:10px max(16px,env(safe-area-inset-left,0px)) calc(10px + env(safe-area-inset-bottom,0px));grid-template-columns:1fr;max-height:40vh;overflow:auto;box-sizing:border-box;width:100%}
 .ws.wide .side-r .stepdock .btn{white-space:normal}
 .ws.wide:has(.stepdock){padding-bottom:110px}
+/* D235（#685）：寬螢幕的「下一步」列內容限寬 720px 置中 */
+@media (min-width:1061px){.ws.wide .side-r .stepdock .dock-nav,.ws.wide .side-r .stepdock .dock-note{width:100%;max-width:720px;justify-self:center}}
 
 /* G17：新增模擬考「基本資料」兩欄對齊；次別是多列格子（不橫向捲動），說明跨整行 */
 .newgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px;align-items:start}
