@@ -163,6 +163,12 @@ describe('G6／G33 隨時可見的前後導覽', () => {
     expect(css).toContain('.stepdock');
     expect(css).toMatch(/\.ws \.side-r \.stepdock\{position:fixed/);
   });
+  // #685／D232：第 ⑤ 步用兩欄 .ws.wide 讓座位圖外框變寬；右側欄整列不黏頂，前後導覽仍固定在底部
+  it('第 ⑤ 步兩欄版面（D232）：App 只在第 ⑤ 步加 wide，樣式讓右側欄移到主欄下方', () => {
+    expect(readFileSync('src/ui/App.tsx', 'utf8')).toContain("class={step === 5 ? 'ws wide' : 'ws'}");
+    expect(css).toContain('.ws.wide .side-r{grid-column:1/-1;position:static}');
+    expect(css).toContain('.ws.wide .side-r .stepdock{position:fixed');
+  });
   it.each(KINDS)('%s：按鈕文字、上一步、待處理說明但仍可按（不停用）', (kind) => {
     const { doc, exam } = docWith(kind, [10, 10, 10]);
     const flow = flowOf(doc, exam, 3);

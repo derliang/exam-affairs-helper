@@ -999,6 +999,12 @@ details.more{font-size:14px;color:var(--text-2)}details.more summary{cursor:poin
   .ws .side-r .stepdock .btn{white-space:normal}
   .ws:has(.stepdock){padding-bottom:110px}
 }
+/* D232（#685；稿 v2.114、DESIGN §10.69.1）：第 ⑤ 步在桌機也用兩欄 .ws.wide，讓座位圖外框變寬顯示原圖；
+   右側欄移到主欄下方整列、不黏頂，「下一步」列與視窗 ≤1060px 現有排法相同（固定在畫面底部，G6 隨時可見） */
+.ws.wide .side-r{grid-column:1/-1;position:static}
+.ws.wide .side-r .stepdock{position:fixed;left:0;right:0;bottom:0;z-index:30;border-radius:0;border-inline:0;border-bottom:0;padding:10px max(16px,env(safe-area-inset-left,0px)) calc(10px + env(safe-area-inset-bottom,0px));grid-template-columns:1fr;max-height:40vh;overflow:auto;box-sizing:border-box;width:100%}
+.ws.wide .side-r .stepdock .btn{white-space:normal}
+.ws.wide:has(.stepdock){padding-bottom:110px}
 
 /* G17：新增模擬考「基本資料」兩欄對齊；次別是多列格子（不橫向捲動），說明跨整行 */
 .newgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px;align-items:start}
