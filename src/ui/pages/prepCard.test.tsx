@@ -29,7 +29,7 @@ describe('步驟③「預備教室排座與標籤」卡（稿 v2.22 校-56）', 
     const { doc, exam } = make('gsat');
     expect(renderToString(<Step3 doc={doc} exam={exam} onChange={noop} />)).not.toContain('合併標籤（範例）');
     const side = renderToString(<StepSide step={3} doc={doc} exam={exam} />);
-    for (const t of ['合併標籤（範例）', '抽離自習不排座位、不印標籤，只出名單']) expect(side).toContain(t);
+    for (const t of ['合併標籤（範例）', '抽離自習也排座位（有自習座位表），但不印標籤']) expect(side).toContain(t);
     const b = make('bcct');
     expect(renderToString(<StepSide step={3} doc={b.doc} exam={b.exam} />)).not.toContain('合併標籤（範例）');
   });

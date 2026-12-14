@@ -121,11 +121,11 @@ export function SlotRoomCard(p: { s: MakeupSession }) {
       {days.map((dd) => (
         <div key={dd.id} class="stack">
           <b>{dd.label}</b>
-          <div class="rtw"><table class="t compact rt-t">
+          <div class="rtw"><table class="t compact rt-t rt-wide">
             <thead><tr><th>時段</th>{rooms.map((r) => <th key={r.id}>{r.name}（{roomSeats(r)} 座）</th>)}</tr></thead>
             <tbody>{schedule.slots.filter((sl) => sl.dayId === dd.id).map((sl) => (
-              <tr key={sl.id}>
-                <td class="ti" data-label="時段">{slotName(sl)}<br /><small class="muted">{slotTime(sl)}</small></td>
+              <tr key={sl.id} class={sl.kind === 'final' ? 'gap' : ''}>
+                <td class="ti" data-label="時段">{slotName(sl)}<br /><small class="muted nb">{slotTime(sl)}</small></td>
                 {rooms.map((r) => {
                   const here = schedule.sittings.filter((x) => x.slotId === sl.id && x.roomId === r.id);
                   const seats = roomSeats(r);

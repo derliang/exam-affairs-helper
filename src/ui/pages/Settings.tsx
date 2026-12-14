@@ -198,7 +198,7 @@ function Roster({ doc, onChange, division }: Props) {
                   <td class="num" data-label="座號">{s.seatNo}</td><td class="num" data-label="考生編號">{studentCode(s.classNo, s.seatNo)}</td><td class="ti" data-label="姓名">{s.name}</td>
                   <td class="muted" data-label="學號"><span class="nb">{s.schoolId ?? '未填'}</span></td>
                   {!isJ && <td data-label="組別">{s.groupCode ?? '—'}</td>}
-                  <td class="small muted" data-label="特殊生需求">{s.special ?? '—'}</td>
+                  <td class="small muted wide" data-label="特殊生需求">{s.special ?? '—'}</td>
                   <td class="act"><div class="btnrow" style="flex-wrap:nowrap"><Button small onClick={() => setEditing(s)}>編輯</Button><ConfirmButton small copy={confirmCopy.deleteStudent(s.name, studentCode(s.classNo, s.seatNo))} onConfirm={() => onChange(removeStudent(doc, division, s))}>刪除</ConfirmButton></div></td>
                 </tr>
               );

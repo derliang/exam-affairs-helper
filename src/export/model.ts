@@ -703,7 +703,7 @@ export function wideLayout(
   return { left, right };
 }
 
-export const SLOT_TIP = '格內每個人一區：班級座號、姓名、第幾天考什麼科目；3 人以上輪流的教室，一個時段一張座位表。抽離自習不排座位，只出名單。';
+export const SLOT_TIP = '格內每個人一區：班級座號、姓名、第幾天考什麼科目；3 人以上輪流的教室，一個時段一張座位表。抽離自習另有自習座位表（不印標籤）。';
 
 /** 一個座位上的人（依最早的時段排序）：同一人各天的科目合併成「第一天 自然、數A」 */
 function personsOf(cell: MergedCell, ctx: ReturnType<typeof ctxOf>): PersonModel[] {
@@ -884,7 +884,7 @@ export function buildSeatPages(input: ExportInput, scope: Scope = 'all'): SeatPa
     }
   }
   if (scope !== 'class') {
-    // 預備教室座位表（時段版，稿 v2.28）：一間預備教室一頁，格內每行一個時段；抽離自習不排座位
+    // 預備教室座位表（時段版，稿 v2.28）：一間預備教室一頁，格內每行一個時段；抽離自習另有自習座位表
     const byRoom = reserveMerged(input, ctx);
     const order = [...orderedRoomIds(input), ...byRoom.keys()];
     for (const roomId of [...new Set(order)]) {

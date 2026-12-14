@@ -111,12 +111,12 @@ function GroupCard(p: { s: MakeupSession; g: MakeupGroup; onChange: (s: MakeupSe
 
       <div class="psec stack">
         <h3>時段 × 教室總覽</h3>
-        <div class="rtw"><table class="t compact rt-t rt-mx">
+        <div class="rtw"><table class="t compact rt-t rt-mx rt-wide">
           <thead><tr><th>時段</th>{rooms.map((r) => <th key={r.id}>{r.name}<br /><span class="small muted">{roomSeats(r)} 座</span></th>)}</tr></thead>
           <tbody>
             {slots.map((sl) => (
               <tr key={sl.id} class={sl.kind === 'final' ? 'gap' : ''}>
-                <td class="ti" data-label="時段">{slotName(sl)}<br /><span class="small muted">{timeText(sl)}</span></td>
+                <td class="ti" data-label="時段">{slotName(sl)}<br /><span class="small muted nb">{timeText(sl)}</span></td>
                 {rooms.map((r) => <Cell key={r.id} sl={sl} room={r.name} seats={roomSeats(r)} list={sit.filter((x) => x.slotId === sl.id && x.roomId === r.id)} />)}
               </tr>
             ))}
