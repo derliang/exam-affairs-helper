@@ -307,7 +307,8 @@ function Workspace(p0: { route: Extract<Route, { page: 'step' }>; doc: Doc; onTo
   const step = p.route.step;
   return (
     <StepNextContext.Provider value={{ action: nextAction(flow, step), onGo: p.onStep }}>
-      <div class="ws">
+      {/* D232（#685）：第 ⑤ 步（學測／會考 Step5、分科 AstStep5）用兩欄 .ws.wide，桌機座位圖外框約 800px 顯示原圖 */}
+      <div class={step === 5 ? 'ws wide' : 'ws'}>
       <aside class="side"><StepNav steps={flow.steps} onGo={(n) => p.onStep(n as 1 | 2 | 3 | 4 | 5 | 6)} /></aside>
       <div class="stack" style="min-width:0">
         {p.ret && (
