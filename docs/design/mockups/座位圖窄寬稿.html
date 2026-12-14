@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>座位圖窄寬稿 稿 v2.116</title><meta name="claude:search" content="考場座位圖在不同螢幕寬度下的設計稿。手機等窄寬把座位圖改成一排一列堆疊、點格看資料；桌機寬把步驟頁改兩欄讓座位圖顯示原圖。含規格表、版面示意與假資料座位圖。">
+<title>座位圖窄寬稿 稿 v2.117</title><meta name="claude:search" content="考場座位圖在不同螢幕寬度下的設計稿。手機等窄寬把座位圖改成一排一列堆疊、點格看資料；桌機寬把步驟頁改兩欄讓座位圖顯示原圖。含規格表、版面示意與假資料座位圖。">
 <style>/* 模擬考小幫手 design tokens（M1 定案）。沿用座位小幫手 v3.4.0，只加班級六色與標示色。只用十六進位色碼（匯出函式庫不吃 oklch）。 */
 :root{
   --bg:#F5F2EA; --surface:#FFFDF8; --sunken:#F1EDE3;
@@ -1490,7 +1490,7 @@ table.rules td,table.rules th{border:1px solid var(--line-2);padding:6px 8px;tex
 table.rules th{background:var(--sunken);width:190px}
 @media (max-width:480px){table.rules th{width:96px}table.rules td,table.rules th{overflow-wrap:anywhere}}
 </style>
-<header class="card" style="margin:0 0 16px"><h1 style="margin:0">座位圖窄寬稿 <span class="badge">稿 v2.116・2026-12-14</span></h1>
+<header class="card" style="margin:0 0 16px"><h1 style="margin:0">座位圖窄寬稿 <span class="badge">稿 v2.117・2026-12-14</span></h1>
 <p class="note" style="margin-top:6px"><b>稿 v2.114（2026-12-11，D232）</b>：Issue #685——使用者 2026-12-05 裁示「桌機顯示原圖，只有窄的才逐排堆疊」。做法見下方 ⑥：第 ⑤ 步在桌機改用兩欄版面（右側欄移到主欄下方），座位圖外框約 800px、原圖不縮；逐排堆疊的判斷（外框 ≤560px）不變。另補 #667：375 寬 7 深位格寬 29.3px，使用者 2026-12-05 接受為例外（見 ③ 點擊區）。①～⑤ 為 v2.111 原稿（使用者 2026-11-29 已核可，程式 1.31.3 已實作）。</p>
 <p class="note" style="margin-top:6px">Issue #667（分科 ⑤ 考場座位圖預覽；測試員 2026-11-28 複測 1.31.1：375 寬縮放約 0.36、圖內字約 4px 不可讀）。使用者 2026-11-28 以問題卡裁示<b>方案 B：容器 ≤560px 逐排堆疊，≥561px 維持現圖，不破 D168、不加橫向捲動</b>。本稿只畫 B 的長相；使用者核可前不實作。全部為假資料。</p></header>
 
@@ -1541,9 +1541,9 @@ table.rules th{background:var(--sunken);width:190px}
 </div>
 <table class="rules"><tbody>
 <tr><th>做法</th><td>只在<b>第 ⑤ 步</b>（學測／會考 Step5、分科 AstStep5，含抽離考試的預備教室座位表）把步驟頁換成既有的兩欄版面 <code>.ws.wide</code>〔208｜主欄〕；右側欄移到主欄下方<b>整列</b>（<code>grid-column:1/-1</code>、<code>position:static</code>）。<b>v2.116（D235）定案</b>：其中的「下一步」列（StepDock）<b>固定在畫面底部</b>，與視窗 ≤1060px 相同；視窗 &gt;1060px 時列內的按鈕與提示<b>限寬 720px、置中</b>。其他步驟維持三欄。</td></tr>
-<tr><th>寬度</th><td>整頁最寬 1160px：主欄約 1112−208−20＝884px，扣卡片內距後座位圖外框約 800px（施工以實測為準）。8 橫排 × 每格 90px＋深位軸約 760px，<b>不縮放</b>；抽離考試座位表每格 104px、8 排約 860px，縮約 0.93，仍是原圖（座號約 23px、姓名約 12px）。</td></tr>
+<tr><th>寬度</th><td>整頁最寬 1160px：主欄約 1112−208−20＝884px，扣卡片內距後座位圖外框約 800px（施工以實測為準）。8 橫排 × 每格 90px＋深位軸約 760px，<b>不縮放</b>；抽離考試座位表在步驟頁同樣每格 90px、8 排約 738px，<b>不縮放</b>（v2.117 更正：原寫 104px／0.93 有誤，步驟頁的 <code>.ws .chart</code> 格寬蓋過 <code>.chart.pull</code>；程式不改）。</td></tr>
 <tr><th>判斷條件</th><td><b>不變</b>：仍量座位圖外框容器寬，≤560px 逐排堆疊、≥561px 原圖（D230）。不改用視窗寬，理由：分科 ⑤、預備教室頁等外框寬不同，量外框最準。</td></tr>
-<tr><th>各寬度結果</th><td>1920／1280（桌機）：外框約 800px → 原圖（本次改的）。1060～769：已是兩欄，外框約 610～640px → 原圖（不變）。768 以下側欄收起，外框 ≤560px → 逐排堆疊（不變）。</td></tr>
+<tr><th>各寬度結果</th><td>1920／1280（桌機）：外框約 800px → 原圖（本次改的）。1060～769：已是兩欄，外框約 610～640px → 原圖（不變）。<b>看的是外框寬，不是視窗寬</b>（v2.117 更正）：768 寬外框 613px → 原圖縮放約 0.83（1.31.3 就如此）；561 寬外框 421px、375 寬 → 逐排堆疊（不變）。</td></tr>
 <tr><th>被否決</th><td>A：照字面維持桌機也堆疊（不符使用者裁示）。B1：改用視窗寬判斷、外框維持 520px 硬放原圖：8 排要縮到約 0.68，姓名約 8px，低於 12px 字級下限。B2：把門檻降到 480px：同樣只是縮小的原圖，字太小。</td></tr>
 <tr><th>不動的東西</th><td>逐排堆疊元件本身、≤560px 的排法、列印頁與 Word／PDF 匯出、其他步驟的三欄版面、座位資料與排座演算法。</td></tr>
 </tbody></table>
