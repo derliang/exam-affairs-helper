@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>斷行與版面修法稿 稿 v2.115</title><meta name="claude:search" content="考務網頁 App 的版面與文案修正設計稿：表格太寬改小卡、表格內下拉最小寬度、導覽列收進選單的寬度、預備教室需求句、匯入提示與自習座位說明文字。每項列出現況、改法與驗收方式，附示意圖。">
+<style>/* 模擬考小幫手 design tokens（M1 定案）。沿用座位小幫手 v3.4.0，只加班級六色與標示色。只用十六進位色碼（匯出函式庫不吃 oklch）。 */
+:root{
+  --bg:#F5F2EA; --surface:#FFFDF8; --sunken:#F1EDE3;
+  --line:#E4DECF; --line-2:#CFC7B2;
+  --text:#22201B; --text-2:#4F493D; --text-3:#6F6858;
+  --accent:#274690; --accent-on:#FFFFFF; --accent-soft:#E8EDF8; --accent-ink:#1F3877; --accent-line:#B9C6E6;
+  --danger:#C81E45; --danger-soft:#FDECEF; --danger-ink:#9B1237; --danger-line:#F3B4C1;
+  --warn-soft:#FBF0D5; --warn-ink:#6B4300; --warn-line:#E3C07A; --warn-bar:#C98A12;
+  --ok-soft:#E3F2E0; --ok-ink:#1F5A1A; --ok-line:#A5D39D; --ok-bar:#3C8B34;
+  --att-fill:#22201B; --att-on:#FFFDF8;
+  --cut:#8E8670;
+  --cbx-bg:#FFFDF8; --cbx-line:#7B91CC; --cbx-on-bg:#E8EDF8; --cbx-on-line:#2A5FD6; --cbx-tick:#2A5FD6;
+  --c1-bg:#E7DCF5; --c1-line:#B39DD9; --c1-ink:#4A2E80;
+  --c2-bg:#F6D6EC; --c2-line:#D98ABF; --c2-ink:#7A1C5E;
+  --c3-bg:#CDEDE9; --c3-line:#6FC0B6; --c3-ink:#0F5A52;
+  --c4-bg:#EBDCCB; --c4-line:#C09A72; --c4-ink:#5C3A17;
+  --c5-bg:#DFE3E8; --c5-line:#9AA5B1; --c5-ink:#2F3B48;
+  --c6-bg:#EBD9E3; --c6-line:#C79BB5; --c6-ink:#5E2D49;
+  --c7-bg:#CDB6EA; --c7-line:#8F6FC4; --c7-ink:#35205F;
+  --c8-bg:#EFB6DC; --c8-line:#C4569F; --c8-ink:#5F0F46;
+  --c9-bg:#A9DDD6; --c9-line:#3E9E92; --c9-ink:#093F39;
+  --c10-bg:#D9BE9F; --c10-line:#A4743F; --c10-ink:#432810;
+  --c11-bg:#BCC5CF; --c11-line:#6C7B8B; --c11-ink:#1E2833;
+  --c12-bg:#D9B6CB; --c12-line:#A5668A; --c12-ink:#46172F;
+  --sk-sci-b-bg:#D6E8FA; --sk-sci-b-line:#6E9BD0; --sk-sci-b-ink:#17406E;
+  --sk-sci-soc-bg:#F2C27A; --sk-sci-soc-line:#C58A2E; --sk-sci-soc-ink:#5E3A00;
+  --sk-sci-both-bg:#A58CD8; --sk-sci-both-line:#6F55B0; --sk-sci-both-ink:#2A1A5C;
+  --sk-lib-a-bg:#D3EFD1; --sk-lib-a-line:#78B574; --sk-lib-a-ink:#1F5A1A;
+  --sk-lib-sci-bg:#F0B0C8; --sk-lib-sci-line:#C9638C; --sk-lib-sci-ink:#6E1636;
+  --sk-lib-both-bg:#6FB5AF; --sk-lib-both-line:#3F8680; --sk-lib-both-ink:#0B3B37;
+  --fmt-word:#2A6AC8; --fmt-pdf:#B8423A; --fmt-xls:#1F7A47;
+  --fmt-word-soft:#E6EEFB; --fmt-pdf-soft:#FBEAE8; --fmt-xls-soft:#E3F2E8;
+  --shadow-1:0 1px 2px rgba(34,32,27,.07),0 2px 6px -2px rgba(34,32,27,.06);
+  --shadow-2:0 2px 4px rgba(34,32,27,.06),0 10px 24px -8px rgba(34,32,27,.16);
+  --shadow-3:0 4px 8px rgba(34,32,27,.08),0 24px 48px -12px rgba(34,32,27,.30);
+  --shadow-accent:0 1px 2px rgba(39,70,144,.35),0 5px 12px -5px rgba(39,70,144,.50);
+  --shadow-inset:inset 0 1px 2px rgba(34,32,27,.08);
+  --shadow-bar:0 8px 14px -12px rgba(34,32,27,.40);
+  --ease:cubic-bezier(.2,.7,.2,1); --dur:.16s;
+  --r-sm:8px; --r-md:12px; --r-lg:16px; --r-xl:24px;
+  --f-ui:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  --f-head:"Noto Serif TC","Noto Sans TC","PMingLiU",serif;
+  --f-no:"Noto Sans TC","Microsoft JhengHei",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#13120E; --surface:#1C1A15; --sunken:#17150F;
+  --line:#302D24; --line-2:#433F33;
+  --text:#F1EDE2; --text-2:#CFC8B6; --text-3:#A0987F;
+  --accent:#3F63C4; --accent-on:#FFFFFF; --accent-soft:#1B2540; --accent-ink:#AFC2F5; --accent-line:#33467E;
+  --danger:#F0617F; --danger-soft:#3A1A22; --danger-ink:#F7B2C0; --danger-line:#6B2B3B;
+  --warn-soft:#3A2E12; --warn-ink:#F3D690; --warn-line:#6F5620; --warn-bar:#E0A832;
+  --ok-soft:#1C3220; --ok-ink:#B9E3B2; --ok-line:#3B6B3C; --ok-bar:#5DB257;
+  --att-fill:#F1EDE2; --att-on:#13120E;
+  --cut:#7C755F;
+  --cbx-bg:#1C1A15; --cbx-line:#5470B8; --cbx-on-bg:#1B2540; --cbx-on-line:#8FAAF0; --cbx-tick:#8FAAF0;
+  --c1-bg:#2E2347; --c1-line:#6B568F; --c1-ink:#E0D2F5;
+  --c2-bg:#43203A; --c2-line:#8C4478; --c2-ink:#F5C3E4;
+  --c3-bg:#12332F; --c3-line:#3F8078; --c3-ink:#BEEAE4;
+  --c4-bg:#3A2D1F; --c4-line:#7C5E3C; --c4-ink:#EBD6BC;
+  --c5-bg:#26292E; --c5-line:#566170; --c5-ink:#D3D9E0;
+  --c6-bg:#3A2230; --c6-line:#8A5A75; --c6-ink:#EBD0DE;
+  --c7-bg:#3C2E5C; --c7-line:#8468B8; --c7-ink:#E8DBFA;
+  --c8-bg:#52294A; --c8-line:#A8558F; --c8-ink:#FAD0EB;
+  --c9-bg:#1A423D; --c9-line:#4F9B91; --c9-ink:#C9F0EA;
+  --c10-bg:#4A3826; --c10-line:#92704A; --c10-ink:#F0DEC8;
+  --c11-bg:#343A42; --c11-line:#6C7886; --c11-ink:#E2E7EC;
+  --c12-bg:#4A2D3E; --c12-line:#9C6B88; --c12-ink:#F2DCE8;
+  --sk-sci-b-bg:#1F3550; --sk-sci-b-line:#4F77A8; --sk-sci-b-ink:#D3E6FA;
+  --sk-sci-soc-bg:#5A4318; --sk-sci-soc-line:#A8782A; --sk-sci-soc-ink:#F7E2BC;
+  --sk-sci-both-bg:#44356E; --sk-sci-both-line:#8A72C4; --sk-sci-both-ink:#E9DFFA;
+  --sk-lib-a-bg:#1F4A22; --sk-lib-a-line:#5E9A5A; --sk-lib-a-ink:#D3F0D1;
+  --sk-lib-sci-bg:#5A2A3E; --sk-lib-sci-line:#B0597D; --sk-lib-sci-ink:#F7D3E1;
+  --sk-lib-both-bg:#1D4F4B; --sk-lib-both-line:#4F9A94; --sk-lib-both-ink:#C9F0EC;
+  --fmt-word:#5B93E6; --fmt-pdf:#E0766E; --fmt-xls:#4DB57A;
+  --fmt-word-soft:#1B2740; --fmt-pdf-soft:#3A1F1D; --fmt-xls-soft:#1A3326;
+  --shadow-1:0 1px 2px rgba(0,0,0,.55),0 2px 8px -2px rgba(0,0,0,.40),inset 0 1px 0 rgba(255,255,255,.03); --shadow-2:0 2px 4px rgba(0,0,0,.5),0 10px 24px -8px rgba(0,0,0,.6); --shadow-3:0 4px 8px rgba(0,0,0,.5),0 24px 48px -12px rgba(0,0,0,.75);
+  --shadow-accent:0 1px 2px rgba(0,0,0,.5),0 5px 12px -5px rgba(63,99,196,.55); --shadow-inset:inset 0 1px 2px rgba(0,0,0,.35); --shadow-bar:0 8px 14px -12px rgba(0,0,0,.8);
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#13120E; --surface:#1C1A15; --sunken:#17150F;
+  --line:#302D24; --line-2:#433F33;
+  --text:#F1EDE2; --text-2:#CFC8B6; --text-3:#A0987F;
+  --accent:#3F63C4; --accent-on:#FFFFFF; --accent-soft:#1B2540; --accent-ink:#AFC2F5; --accent-line:#33467E;
+  --danger:#F0617F; --danger-soft:#3A1A22; --danger-ink:#F7B2C0; --danger-line:#6B2B3B;
+  --warn-soft:#3A2E12; --warn-ink:#F3D690; --warn-line:#6F5620; --warn-bar:#E0A832;
+  --ok-soft:#1C3220; --ok-ink:#B9E3B2; --ok-line:#3B6B3C; --ok-bar:#5DB257;
+  --att-fill:#F1EDE2; --att-on:#13120E;
+  --cut:#7C755F;
+  --cbx-bg:#1C1A15; --cbx-line:#5470B8; --cbx-on-bg:#1B2540; --cbx-on-line:#8FAAF0; --cbx-tick:#8FAAF0;
+  --c1-bg:#2E2347; --c1-line:#6B568F; --c1-ink:#E0D2F5;
+  --c2-bg:#43203A; --c2-line:#8C4478; --c2-ink:#F5C3E4;
+  --c3-bg:#12332F; --c3-line:#3F8078; --c3-ink:#BEEAE4;
+  --c4-bg:#3A2D1F; --c4-line:#7C5E3C; --c4-ink:#EBD6BC;
+  --c5-bg:#26292E; --c5-line:#566170; --c5-ink:#D3D9E0;
+  --c6-bg:#3A2230; --c6-line:#8A5A75; --c6-ink:#EBD0DE;
+  --c7-bg:#3C2E5C; --c7-line:#8468B8; --c7-ink:#E8DBFA;
+  --c8-bg:#52294A; --c8-line:#A8558F; --c8-ink:#FAD0EB;
+  --c9-bg:#1A423D; --c9-line:#4F9B91; --c9-ink:#C9F0EA;
+  --c10-bg:#4A3826; --c10-line:#92704A; --c10-ink:#F0DEC8;
+  --c11-bg:#343A42; --c11-line:#6C7886; --c11-ink:#E2E7EC;
+  --c12-bg:#4A2D3E; --c12-line:#9C6B88; --c12-ink:#F2DCE8;
+  --sk-sci-b-bg:#1F3550; --sk-sci-b-line:#4F77A8; --sk-sci-b-ink:#D3E6FA;
+  --sk-sci-soc-bg:#5A4318; --sk-sci-soc-line:#A8782A; --sk-sci-soc-ink:#F7E2BC;
+  --sk-sci-both-bg:#44356E; --sk-sci-both-line:#8A72C4; --sk-sci-both-ink:#E9DFFA;
+  --sk-lib-a-bg:#1F4A22; --sk-lib-a-line:#5E9A5A; --sk-lib-a-ink:#D3F0D1;
+  --sk-lib-sci-bg:#5A2A3E; --sk-lib-sci-line:#B0597D; --sk-lib-sci-ink:#F7D3E1;
+  --sk-lib-both-bg:#1D4F4B; --sk-lib-both-line:#4F9A94; --sk-lib-both-ink:#C9F0EC;
+  --fmt-word:#5B93E6; --fmt-pdf:#E0766E; --fmt-xls:#4DB57A;
+  --fmt-word-soft:#1B2740; --fmt-pdf-soft:#3A1F1D; --fmt-xls-soft:#1A3326;
+  --shadow-1:0 1px 2px rgba(0,0,0,.55),0 2px 8px -2px rgba(0,0,0,.40),inset 0 1px 0 rgba(255,255,255,.03); --shadow-2:0 2px 4px rgba(0,0,0,.5),0 10px 24px -8px rgba(0,0,0,.6); --shadow-3:0 4px 8px rgba(0,0,0,.5),0 24px 48px -12px rgba(0,0,0,.75);
+  --shadow-accent:0 1px 2px rgba(0,0,0,.5),0 5px 12px -5px rgba(63,99,196,.55); --shadow-inset:inset 0 1px 2px rgba(0,0,0,.35); --shadow-bar:0 8px 14px -12px rgba(0,0,0,.8);
+  color-scheme:dark}
+
+</style>
+</head><body>
+<style>
+body{font-family:var(--f-ui);background:var(--bg);color:var(--text);padding:16px 16px 48px;max-width:1100px;margin:0 auto;font-size:14px;line-height:1.6}
+h1{font-family:var(--f-head);font-size:26px;margin:0}h2{font-family:var(--f-head);font-size:18px;margin:0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:16px 20px;box-shadow:var(--shadow-1);margin-top:16px;display:grid;gap:10px}
+.badge{display:inline-block;font:700 13px var(--f-ui);padding:2px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent-ink);border:1px solid var(--accent-line);vertical-align:middle}
+.note{font-size:13px;color:var(--text-3);margin:0}
+.card>*{min-width:0}
+.frames{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start;min-width:0}
+.fr{border:1px solid var(--line-2);border-radius:var(--r-md);background:var(--surface);padding:12px;min-width:0}
+.fr>.cap{font-size:13px;font-weight:700;margin:0 0 8px;color:var(--text-2)}
+.fr.bad{border-color:var(--danger-line);background:var(--danger-soft)}
+.fr.good{border-color:var(--ok-line)}
+.w343{width:343px;max-width:100%}.w520{width:520px;max-width:100%}.w404{width:404px;max-width:100%}
+table.rules{border-collapse:collapse;font-size:13px;width:100%}
+table.rules td,table.rules th{border:1px solid var(--line-2);padding:6px 8px;text-align:left;vertical-align:top}
+table.rules th{background:var(--sunken);width:150px;font-weight:700}
+code{font-family:ui-monospace,Consolas,monospace;font-size:13px;background:var(--sunken);padding:0 4px;border-radius:4px}
+.nb{white-space:nowrap}
+/* 示意：時段 × 教室小卡（rt-wide 卡片） */
+.mxcard{border:1px solid var(--line);border-radius:var(--r-md);padding:10px 12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:6px 12px;background:var(--surface);margin-bottom:8px}
+.mxcard.gap{border-style:dashed;background:var(--sunken)}
+.mxcard .ti{grid-column:1/-1;font-size:14px;font-weight:700}
+.mxcard .ti small{font-size:13px;font-weight:500;color:var(--text-3);margin-left:8px}
+.mxcard .c{font-size:13px}
+.mxcard .c b{display:block;white-space:nowrap;font-size:13px;color:var(--text-3)}
+.over{overflow:hidden;position:relative;max-width:100%}
+.over table{border-collapse:collapse;font-size:13px}
+.over td,.over th{border:1px solid var(--line);padding:4px 8px;text-align:center;white-space:nowrap}
+.over .cut{position:absolute;top:0;bottom:0;right:0;width:3px;background:var(--danger)}
+/* 示意：表格內下拉 */
+.sel{font:inherit;height:40px;padding:0 10px;border-radius:var(--r-sm);border:1px solid var(--line-2);background:var(--sunken);color:var(--text);display:inline-flex;align-items:center;justify-content:space-between;gap:8px;box-sizing:border-box}
+.sel.tiny{width:26px;padding:0 6px;overflow:hidden;color:transparent}
+.sel.ok{min-width:7.5em}
+.sel::after{content:"▾";color:var(--text-2)}
+.mini{border-collapse:collapse;width:100%;font-size:14px}.mini td,.mini th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left}
+/* 示意：品牌列 */
+.bar{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:var(--r-sm);padding:6px 10px;background:var(--surface);font-size:14px;min-height:44px;overflow:hidden}
+.bar .br{font:700 15px var(--f-head);white-space:nowrap}
+.bar .nv{display:flex;gap:2px;min-width:0;flex:1;overflow:hidden}
+.bar .nv span{white-space:nowrap;border:1px solid var(--line);border-radius:var(--r-sm);padding:2px 8px}
+.bar .nv span.cur{background:var(--text);color:var(--surface);border-color:var(--text)}
+.bar .tl{margin-left:auto;display:flex;gap:6px}
+.bar .bt{border:1px solid var(--line-2);border-radius:var(--r-sm);padding:2px 10px;white-space:nowrap;background:var(--surface);font-weight:700}
+/* 示意：名單小卡 */
+.rcard{border:1px solid var(--line);border-radius:var(--r-md);padding:10px 12px;display:flex;flex-wrap:wrap;gap:6px}
+.rcard .ti{flex:1 1 100%;font-size:16px;font-weight:700}
+.rcard .b{flex:1 1 56px;border:1px solid var(--line);border-radius:var(--r-sm);padding:4px 6px;background:var(--sunken);font-size:14px;text-align:center}
+.rcard .b::before{content:attr(data-l);display:block;font-size:12px;font-weight:700;color:var(--text-3)}
+.rcard.fix .b::before{white-space:nowrap}
+.rcard .b.wide{flex:1 1 100%;text-align:left}
+.rcard.bad1 .b.sp{flex:0 1 56px;max-width:56px}
+.txt-old{background:var(--danger-soft);border:1px solid var(--danger-line);border-radius:var(--r-sm);padding:6px 8px;font-size:13px}
+.txt-new{background:var(--ok-soft);border:1px solid var(--ok-line);border-radius:var(--r-sm);padding:6px 8px;font-size:13px}
+</style>
+<header class="card" style="margin-top:0"><h1>斷行與版面修法稿 <span class="badge">稿 v2.115・2026-12-11</span></h1>
+<p class="note">來源：測試員盤點 <code>docs/verify/斷行盤點-補-2026-12-05.md</code>（正式站 1.31.3），Issue #689～#696。本稿只定修法（版面與文案），<b>不改程式</b>，由修復員照稿實作。D233；DESIGN §10.72。全部為假資料。每項：現況 → 改法 → 驗收。</p></header>
+
+<section class="card"><h2>#689 補考 ⑤⑥「時段 × 教室」表超出卡片（中）</h2>
+<p class="note">現況：<code>MkStep5</code>「時段 × 教室總覽」（<code>rt-t rt-mx</code>）與 ⑥ <code>MkDashParts</code>「考日 × 時段 × 教室」（<code>rt-t</code>）只在容器 ≤480px 才變小卡；1280 寬主欄約 520px、6 間教室表寬 654px，第三間以後跑出卡片；時間「08:00–08:50」在欄內折兩行。</p>
+<div class="frames">
+<div class="fr bad w520"><p class="cap">現況（1280 寬，外框 520px）：表格被切</p><div class="over"><table><tr><th>時段</th><th>101 教室<br>35 座</th><th>102 教室<br>35 座</th><th>103 教室<br>35 座</th><th>104 教室<br>35 座</th><th>105 教室<br>35 座</th><th>106 教室<br>35 座</th></tr><tr><td>時段一<br>08:00–<br>08:50</td><td>數學 18</td><td>英文 12</td><td>國文 9</td><td>物理 8</td><td>化學 7</td><td>—</td></tr></table><span class="cut" aria-hidden="true"></span></div></div>
+<div class="fr good w520"><p class="cap">改後：容器 ≤900px 一個時段一張小卡，教室為小格</p>
+<div class="mxcard"><div class="ti">時段一<small class="nb">08:00–08:50</small></div><div class="c"><b>101 教室</b>數學 18<span class="nb">／35 座</span></div><div class="c"><b>102 教室</b>英文 12<span class="nb">／35 座</span></div><div class="c"><b>103 教室</b>國文 9<span class="nb">／35 座</span></div><div class="c"><b>104 教室</b>物理 8<span class="nb">／35 座</span></div><div class="c"><b>105 教室</b>化學 7<span class="nb">／35 座</span></div><div class="c"><b>106 教室</b>—</div></div>
+<div class="mxcard gap"><div class="ti">時段五（綜合節）<small class="nb">13:10–14:00</small></div><div class="c"><b>101 教室</b>化學進階探究與實作課程 3、地理 2<span class="nb">／35 座</span></div><div class="c"><b>102 教室</b>—</div></div></div>
+</div>
+<table class="rules"><tbody>
+<tr><th>改法</th><td>兩張表都加 <code>rt-wide</code>（既有的「容器 ≤900px 換並排小卡」，與共用設定學生名單同一套）；不另寫樣式。時段格的時間包 <code>.nb</code>（不斷行），「時段一（綜合節）」不在詞中斷開。綜合節那一列沿用 <code>tr.gap</code> 虛線卡。④ <code>MkStep4</code> 班級 × 科目表同類，若量到超出也加 <code>rt-wide</code>。</td></tr>
+<tr><th>驗收</th><td>375／768／1280 三寬度，⑤⑥ 兩表都不超出卡片、無橫向捲軸；時間不折行。</td></tr>
+</tbody></table></section>
+
+<section class="card"><h2>#690 補考 ⑤ 手機寬「安排」下拉只剩箭頭（中）</h2>
+<div class="frames">
+<div class="fr bad w343"><p class="cap">現況 375：下拉 26px</p><table class="mini"><tr><th>科目</th><th>人次</th><th>安排</th></tr><tr><td><b>化學進階探究與實作課程</b></td><td>3</td><td><span class="sel tiny">綜合節</span></td></tr></table></div>
+<div class="fr good w343"><p class="cap">改後：下拉最小 7.5em，看得到「獨立節／綜合節」</p><table class="mini"><tr><th>科目</th><th>人次</th><th>安排</th></tr><tr><td><b>化學進階探究與實作課程</b></td><td>3</td><td><span class="sel ok">綜合節</span></td></tr></table></div>
+</div>
+<table class="rules"><tbody>
+<tr><th>改法</th><td>全站規則：<b>表格內的下拉 <code>select.input</code> 最小寬 7.5em</b>（約 105px，三個字＋箭頭）；空間不夠時由科目欄換行讓位（科目名可在詞間換行）。不改成卡片。</td></tr>
+<tr><th>驗收</th><td>375 寬 6 個下拉都看得到目前的值；768／1280 不變。</td></tr>
+</tbody></table></section>
+
+<section class="card"><h2>#691 分科 ⑤「各時段教室用途」表在 1280 超出卡片（中）</h2>
+<p class="note">現況：<code>AstStep5</code> 的 <code>.ut</code> 只在容器 ≤480px 變小卡；1280 寬外框 521px、2 天 8 時段表寬 599px，最右欄被切。</p>
+<table class="rules"><tbody>
+<tr><th>改法</th><td>①<b>桌機</b>：隨 #685（D232）第 ⑤ 步改兩欄，外框約 800px，8 時段的表放得下，維持表格。②<b>窄寬</b>：<code>.ut</code> 換小卡的切換點由 480px 改 <b>640px</b>（D168 的卡片斷點），769～1060 寬外框約 610～640px 改小卡、不再擠。小卡長相沿用現有 <code>.ut</code> 窄寬卡（一間教室一張、各時段一格，鎖角標與用途底色照舊）。③時段多到 800px 也放不下（約 11 個時段以上）：仍是表格時不得超出，施工若量到超出回報設計員，不自行加捲軸。</td></tr>
+<tr><th>驗收</th><td>1280／1920：表格完整在卡片內；768、375：小卡；三寬度無橫向捲軸。右側浮動提示不再蓋表（第 ⑤ 步右側欄已移到下方）。</td></tr>
+</tbody></table></section>
+
+<section class="card"><h2>#692 768 寬導覽「共用設定」被外觀鈕蓋住（中）</h2>
+<div class="frames">
+<div class="fr bad w404"><p class="cap">現況 768（導覽 6 項，可用 404px）</p><div class="bar"><span class="br">考務小幫手</span><span class="nv"><span class="cur">模擬考</span><span>補考</span><span>選用功能</span><span>考生查詢</span><span>資料夾設定</span><span>共用設定</span></span><span class="tl"><span class="bt">◐ 跟隨系統</span></span></div></div>
+<div class="fr good w404"><p class="cap">改後 ≤900px：導覽收進「選單」</p><div class="bar"><span class="br">考務小幫手</span><span class="tl"><span class="bt">◐</span><span class="bt">選單</span></span></div></div>
+</div>
+<table class="rules"><tbody>
+<tr><th>改法</th><td>品牌列 <code>AppBar</code> 收進「選單」的斷點由 <b>≤720px 改 ≤900px</b>（版號隱藏、外觀鈕只留圖示，與現在手機版相同）。901px 以上導覽 6 項約 472px＋品牌約 170px＋外觀鈕約 100px，放得下。不改導覽項目與文字。</td></tr>
+<tr><th>驗收</th><td>啟用考生查詢（6 項）時，768、900、901、1280 寬導覽都不被蓋住；768 寬按「選單」看得到 6 項。</td></tr>
+</tbody></table></section>
+
+<section class="card"><h2>#693 預備教室未列入時寫「需要 0 間」（中，文案＋算法）</h2>
+<div class="txt-old">現況：抽離考試最多 9 人、抽離自習最多 12 人（同一時段），需要預備教室 <b>0 間</b>、至少 15 個座位（考試與自習各用整間、分開排）；已列入 0／2 間、0 個座位。</div>
+<div class="txt-new">改後：抽離考試最多 9 人、抽離自習最多 12 人（同一時段），需要預備教室 <b>2 間</b>、至少 15 個座位（考試與自習各用整間、分開排）；已列入 0／2 間、0 個座位。</div>
+<table class="rules"><tbody>
+<tr><th>改法</th><td>「需要 N 間」要算<b>需求</b>，不是已分配到的間數：同一時段抽離考試與抽離自習各自要整間，用共用設定裡這個學部的預備教室（座位多的先）裝下所需的最少間數，兩者相加，各時段取最大。共用設定的預備教室全部列入仍不夠時，句子改「需要預備教室至少 N 間，共用設定只有 M 間，不夠」（警示色，沿用現有 Alert）。其餘文字不改。</td></tr>
+<tr><th>驗收</th><td>本例未列入時寫 2 間，按「再列入 2 間」後仍寫 2 間（前後一致）。</td></tr>
+</tbody></table></section>
+
+<section class="card"><h2>#694 匯入名單提示叫人選「新增這些班級」，畫面上卻沒有（低，文案）</h2>
+<div class="txt-old">現況（沒有可新增的班級、只有無法辨識的列）：這樣選會匯入 0 人，不會動到目前的名單。請改選「新增這些班級」，或先到「班級資料」新增班級。</div>
+<div class="txt-new">改後：這樣會匯入 0 人，不會動到目前的名單。請到下方「有問題的列」逐列修正班級或座號，或先到「班級資料」新增班級後重新匯入。</div>
+<table class="rules"><tbody>
+<tr><th>改法</th><td>提示依畫面上有什麼選項分兩種：有「新增這些班級／略過」單選時維持現句；沒有時用上面的新句。只指向畫面上做得到的動作。</td></tr>
+<tr><th>驗收</th><td>班級寫「301」「讓」的檔：出現新句、沒有提到「新增這些班級」。</td></tr>
+</tbody></table></section>
+
+<section class="card"><h2>#695「抽離自習不排座位」與 D135③／D127 矛盾（低，文案）</h2>
+<p class="note">依據：D135③ 自習生也當考生排座位；D135⑤ 自習生座位不印標籤；D127① 已作廢「抽離自習仍不排座位」。</p>
+<table class="rules"><tbody>
+<tr><th>學測 ③ 右側說明<br><code>StepSide.tsx</code></th><td><div class="txt-old">…併在「標籤」檔案最後，頁首標「預備教室」；抽離自習不排座位、不印標籤，只出名單。</div><div class="txt-new" style="margin-top:6px">…併在「標籤」檔案最後，頁首標「預備教室」；抽離自習也排座位（有自習座位表），但不印標籤。</div></td></tr>
+<tr><th>輪流教室座位表說明<br><code>SLOT_TIP</code>（<code>model.ts</code>）</th><td><div class="txt-old">…3 人以上輪流的教室，一個時段一張座位表。抽離自習不排座位，只出名單。</div><div class="txt-new" style="margin-top:6px">…3 人以上輪流的教室，一個時段一張座位表。抽離自習另有自習座位表（不印標籤）。</div></td></tr>
+<tr><th>驗收</th><td><code>grep -rn "自習不排座位" src/</code> 0 筆（施工時順查其他同義句，一併改並列在 PR）。</td></tr>
+</tbody></table></section>
+
+<section class="card"><h2>#696 375 寬名單小卡欄名「特殊生需求」折成「特殊生需／求」（低）</h2>
+<div class="frames">
+<div class="fr bad w343"><p class="cap">現況</p><div class="rcard bad1"><div class="ti">測試生01</div><div class="b" data-l="班級">忠</div><div class="b" data-l="座號">1</div><div class="b" data-l="組別">D</div><div class="b sp" data-l="特殊生需">x數A</div></div><p class="note">（欄名「求」掉到第二行）</p></div>
+<div class="fr good w343"><p class="cap">改後：特殊生需求整列，欄名不斷行</p><div class="rcard fix"><div class="ti">測試生01</div><div class="b" data-l="班級">忠</div><div class="b" data-l="座號">1</div><div class="b" data-l="組別">D</div><div class="b wide" data-l="特殊生需求">x數A、延長時間</div></div></div>
+</div>
+<table class="rules"><tbody>
+<tr><th>改法</th><td>①學生名單（高中部、國中部）的「特殊生需求」格加 <code>wide</code>（小卡時整列，內容常是長句）；②全站小卡欄名（<code>td::before</code>）加 <code>white-space:nowrap</code>，欄名一律不在詞中斷開（D207）。</td></tr>
+<tr><th>驗收</th><td>375 寬學生名單小卡欄名完整一行。</td></tr>
+</tbody></table></section>
+
+<section class="card"><h2>字級明文例外追加（D233；畫面不改）</h2>
+<p class="note">使用者 2026-12-05 裁示：D231 範圍外的 12／15／16px 也列明文例外，只補 DESIGN 與稿。清單見 DESIGN〈字級只有四級〉明文例外⑥與設計系統稿 #v2115。</p></section>
+
+<section class="card"><h2>規則對照</h2>
+<table class="rules"><tbody>
+<tr><th>D135⑥</th><td>不涉及：沒有畫面把考生與自習生放同一間教室；#693 句中「考試與自習各用整間、分開排」保留。</td></tr>
+<tr><th>D135③⑤、D127</th><td>符合：#695 改成「自習也排座位、不印標籤」。</td></tr>
+<tr><th>D168、D207</th><td>符合：不加橫向捲軸、欄名與時間不在詞中斷開。</td></tr>
+<tr><th>D230、D232</th><td>符合：#691 依 D232 的兩欄外框。</td></tr>
+<tr><th>D231、D233</th><td>符合：未新增字級。</td></tr>
+</tbody></table></section>
+
+</body></html>
