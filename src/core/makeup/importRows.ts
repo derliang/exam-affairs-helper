@@ -39,8 +39,14 @@ const SYNONYMS: [MakeupField, RegExp][] = [
 /** 少了就無法排程的欄位 */
 export const REQUIRED_FIELDS: readonly MakeupField[] = ['studentId', 'oldClass', 'oldSeat', 'name', 'subjectName'];
 
+/** 教務系統匯出的班、號欄名常帶學期前綴（如「1062班級」「1071新班」）；只對班、號類欄名去掉前置 3～4 位數字（#727） */
+const TERM_PREFIX_CLASS_SEAT = /^\d{3,4}(?=(新|舊|原)?(班級|班別|班|座號|號)$)/;
+function stripTermPrefix(h: string): string {
+  return h.replace(TERM_PREFIX_CLASS_SEAT, '');
+}
+
 export function makeupFieldOf(header: string): MakeupField | null {
-  const h = normalizeCell(header);
+  const h = stripTermPrefix(normalizeCell(header));
   for (const [f, re] of SYNONYMS) if (re.test(h)) return f;
   return null;
 }
@@ -51,12 +57,12 @@ export function mapMakeupColumns(header: readonly string[]): MakeupColumnMap {
   header.forEach((h, i) => {
     const f = makeupFieldOf(h);
     if (!f) return;
-    const n = normalizeCell(h);
+    const n = stripTermPrefix(normalizeCell(h));
     // 「班級」「座號」只在沒有明確的舊班／舊號時才當舊班舊號
     const weak = (f === 'oldClass' && /^(班級|班別|班級名稱)$/.test(n)) || (f === 'oldSeat' && n === '座號');
     if (map[f] === undefined) map[f] = i;
     else if (!weak) {
-      const prev = normalizeCell(header[map[f] as number] ?? '');
+      const prev = stripTermPrefix(normalizeCell(header[map[f] as number] ?? ''));
       const prevWeak = /^(班級|班別|班級名稱|座號)$/.test(prev);
       if (prevWeak) map[f] = i;
     }
