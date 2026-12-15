@@ -49,3 +49,13 @@ describe('695：自習生也排座位、不印標籤', () => {
     expect(SLOT_TIP).not.toContain('不排座位');
   });
 });
+
+describe('D237（稿 v2.119）預備教室「每個時段的明細」小卡窄寬', () => {
+  it('容器 ≤299px 含 td.st 的小卡改兩等欄；110px 與徽章位置不動', () => {
+    expect(css).toContain('@container (max-width:299px){.rt-t tr:has(td.st){grid-template-columns:repeat(2,minmax(0,1fr))}}');
+    expect(css).toContain('.rt-t:not(.rt-a) tr:has(td.st) td.ti{padding-right:110px}');
+  });
+  it('「至少 N 間」包 .nb 不被拆開', () => {
+    expect(readFileSync('src/ui/pages/StudyCapacityView.tsx', 'utf8')).toContain('<span class="nb">{g.roomsShort ');
+  });
+});

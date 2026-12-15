@@ -1319,6 +1319,8 @@ table select.input{min-width:7.5em}
   .rt-t:not(.rt-a) td[data-label="座位表"].n{grid-column:auto;border-top:1px solid var(--line);padding-top:4px}
   .rt-t.rt-wide tr{grid-template-columns:repeat(auto-fit,minmax(84px,1fr))}
 }
+/* 稿 v2.119（D237）容器 ≤299px 時含 td.st 的小卡改兩等欄，避免標題格被 padding 撐成不等寬、時段折 4～8 行 */
+@container (max-width:299px){.rt-t tr:has(td.st){grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 /* 稿 v2.107（D226）教室清單三處一致（學測、分科、補考、共用設定、精靈）：一間一列，固定六個位置
    〔開關／序號｜名稱｜座位縮圖與排×深位｜座位統計｜附加欄（組別、自習容量、類型）｜編輯座位與刪除〕。
