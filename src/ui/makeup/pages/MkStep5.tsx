@@ -90,7 +90,7 @@ function GroupCard(p: { s: MakeupSession; g: MakeupGroup; onChange: (s: MakeupSe
       <div class="psec stack">
         <h3>科目怎麼排</h3>
         <p class="small muted">獨立節＝該科單獨一個時段；綜合節＝併在最後一節，考完為止。把人數多的科升為獨立節、人數少的併進綜合節。</p>
-        <div class="rtw"><table class="t compact rt-t rt-a">
+        <div class="rtw"><table class="t compact rt-t">
           <thead><tr><th>科目</th><th>人次</th><th>安排</th></tr></thead>
           <tbody>
             {[...counts.entries()].sort((a, c) => c[1] - a[1]).map(([subj, n]) => (
