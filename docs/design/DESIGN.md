@@ -1551,3 +1551,12 @@ D135⑥ 不涉及（不動教室用途與排座）；D147 不涉及；D165 符�
 - **`rt-mx` 小卡的 `wide` 欄整列（追認）**：`.rt-mx:not(.rt-a) td.wide{flex:1 1 100%}`。
 - **預備教室不夠句（追認）**：「…只有 M 間，不夠；至少 X 個座位…」（分號）；夠用時維持頓號。
 - **長科目名（要改，修復員照做）**：`word-break:normal` 是逐字斷行，違反 D207。改法：①`MkStep5`「科目怎麼排」表 `rt-t rt-a`→`rt-t`（容器 ≤480px 標準小卡）；②刪 `app.css` 的 `table tr:has(select.input) td.ti b{word-break:normal}`；③`table select.input{min-width:7.5em}` 保留。**同類規則**：表格窄到放不下「長名稱＋表單控制項」時改標準小卡，不讓名稱逐字斷行。
+
+## 10.75 稿 v2.119　預備教室「每個時段的明細」小卡窄寬擠字（2026-12-15；D237）
+
+稿：`mockups/斷行與版面修法稿.html` `#v2119`。完整 App 實頁（虛構資料）375／400／520／768／1280 量測。
+
+- **現況**：375 寬（容器 255px）標題格只剩約 40px，「第一天 時段一」折 4 行；320 寬 6～13 行；520／768 正常；1280 是一般表格，時段欄折 2～4 行、「至少 2 間」被拆開。
+- **根因**：D226 的 `tr:has(td.st) td.ti{padding-right:110px}` 加上小卡欄 `repeat(auto-fit,minmax(84px,1fr))`；容器 ≤約 300px 只有 2 欄，標題格 padding 把兩欄撐成 151／66px。
+- **改法**：`@container (max-width:299px){.rt-t tr:has(td.st){grid-template-columns:repeat(2,minmax(0,1fr))}}`；「至少 N 間」包 `.nb`。徽章位置與 110px 不動。
+- **被否決**：①徽章改絕對定位並縮 padding 到 96px（試過，兩欄仍被撐成 151／66px，標題仍折 2 行）；②徽章獨佔一行（卡片變高，違反 D226 緊湊化）。
