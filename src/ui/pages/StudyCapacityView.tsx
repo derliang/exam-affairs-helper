@@ -52,7 +52,7 @@ export function StudyNeedDetail(p: { sc: StudyCapacity; compact?: boolean; /** �
                 {act.map((g) => (
                   <tr key={g.key} class={g.ok ? '' : 'bad'}>
                     <td class="ti" data-label="時段">{g.when}</td><td class="bx" data-label="科目">{g.label}</td><td class="n" data-label="抽離考試">{g.examCount}</td><td class="n" data-label="抽離自習">{g.studyCount}</td>
-                    <td class="n" data-label="需要教室">{g.roomsShort ? '至少 ' : ''}{g.roomsNeed} 間</td><td class="n" data-label="至少座位">{g.seatsNeed}</td>
+                    <td class="n" data-label="需要教室"><span class="nb">{g.roomsShort ? '至少 ' : ''}{g.roomsNeed} 間</span></td><td class="n" data-label="至少座位">{g.seatsNeed}</td>
                     <td class="st" data-label="結果"><Badge tone={g.ok ? 'ok' : 'danger'}>{g.ok ? '夠用' : `缺 ${g.short}`}</Badge></td>
                   </tr>
                 ))}
