@@ -120,7 +120,7 @@ export function checkMarksAndDetach(input: RunSeatingInput, r: SeatingResult, sp
   const listening = new Set(input.subjects.filter(isListeningSubject).map((s) => s.id));
   const override = new Map(input.overrides.map((o) => [o.code, o]));
 
-  // INV-8 標示完全由規則決定：不考→absent、加考→extra；英聽永不標；沒有重複
+  // INV-8 標示完全由規則決定：不考→absent、加考→extra；英聽不走規則（學測沒英聽的人標不考，D240）；沒有重複
   const want = new Set<string>();
   for (const e of seatableEntries(input)) {
     const code = codeOfEntry(e);
@@ -130,6 +130,8 @@ export function checkMarksAndDetach(input: RunSeatingInput, r: SeatingResult, sp
       if (rule.mode === 'mark-absent' && !takes) want.add(`${code}/${rule.subjectId}/absent`);
       if (rule.mode === 'mark-extra' && takes) want.add(`${code}/${rule.subjectId}/extra`);
     }
+    // D240：學測英聽那節沒參加的人標不考、抽離自習
+    if (input.listeningStudy) for (const id of listening) if (!e.subjectIds.includes(id)) want.add(`${code}/${id}/absent`);
   }
   const got = r.marks.map((m) => `${m.code}/${m.subjectId}/${m.mode}`);
   if (new Set(got).size !== got.length) bad.push('INV-8 標示重複');

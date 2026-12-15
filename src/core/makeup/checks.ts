@@ -8,7 +8,7 @@
  * 燈號（與 G35 一致）：green 通過、amber 警示（只提示，不擋下載，D153）、red 不通過（必須修正、不可放行）、pending 待執行（只有 C-14：還沒有檔可讀）。
  */
 import { leaveNote, type MakeupOutputs, type RollCallSheet } from './outputs';
-import { roomSeats, subjectMinutes } from './schedule';
+import { finalRoomUntil, roomSeats, subjectMinutes } from './schedule';
 import { entryKey, makeupEntries, type MakeupEntry } from './stats';
 import { classroomSeats, seatLabel } from '../../data/helpers';
 import { SKIP_REASON_TEXT, type CheckDetail, type CheckResult, type CheckStatus, type MakeupPlan, type MakeupRoster, type MakeupSettings } from './types';
@@ -178,12 +178,16 @@ function c5(ctx: Ctx): CheckResult {
       details.push({ text: `${room.name} ${s.slotId}：${s.rows.length} 人，座位 ${cap}，超額 ${s.rows.length - cap} 人`, roomId: room.id, slotId: s.slotId });
     }
   }
-  // 同一間教室在同考日重疊時間被兩個時段使用
+  // 同一間教室在同考日重疊時間被兩個時段使用；綜合節算到這間多科生考完（D240，#757）
+  const until = (x: RollCallSheet): number => {
+    const g = settings.groups.find((gg) => gg.id === x.slotId.slice(0, x.slotId.lastIndexOf('#')));
+    return (g && finalRoomUntil(x, x.rows.map((r) => r.subjects), settings.early, g)) ?? x.end;
+  };
   for (let i = 0; i < ctx.sheets.length; i++) {
     for (let j = i + 1; j < ctx.sheets.length; j++) {
       const a = ctx.sheets[i] as RollCallSheet;
       const b = ctx.sheets[j] as RollCallSheet;
-      if (a.roomId === b.roomId && a.dayId === b.dayId && a.slotId !== b.slotId && a.start < b.end && b.start < a.end) {
+      if (a.roomId === b.roomId && a.dayId === b.dayId && a.slotId !== b.slotId && a.start < until(b) && b.start < until(a)) {
         over += Math.min(a.rows.length, b.rows.length);
         details.push({ text: `${a.roomName} 同時被 ${a.slotId} 與 ${b.slotId} 使用（時間重疊）`, roomId: a.roomId, slotId: b.slotId });
       }

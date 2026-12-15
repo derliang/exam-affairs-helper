@@ -126,7 +126,7 @@ function GroupCard(p: { s: MakeupSession; g: MakeupGroup; onChange: (s: MakeupSe
 
       <EarlySection s={s} g={g} infos={earlyInfos} onChange={p.onChange} />
       <PinSection s={s} g={g} slots={slots} sit={sit} onChange={p.onChange} />
-      {slots.some((x) => x.kind === 'final') && <p class="small muted">綜合節學生一律到該時段結束（{fmtTime(slots.find((x) => x.kind === 'final')!.end)}）才離場。</p>}
+      {slots.some((x) => x.kind === 'final') && <p class="small muted">綜合節學生一律到該時段結束（{fmtTime(slots.find((x) => x.kind === 'final')!.end)}）才離場；多科生考完為止{slots.some((x) => x.kind === 'final' && x.roomUntil !== undefined) && `，教室保留到 ${fmtTime(Math.max(...slots.filter((x) => x.kind === 'final' && x.roomUntil !== undefined).map((x) => x.roomUntil!)))}，期間不排給別組`}。</p>}
     </div>
   );
 }

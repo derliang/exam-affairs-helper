@@ -4,7 +4,7 @@
  *
  * 節次模型：每個考程群組（同考日、同一套時間的年級）有 N 個時段，前 N-1 個是獨立節，
  * 最後一個是綜合節（kind='final'）：最後一個獨立科與所有併入綜合的科目同一時段、同一間教室（R-11），
- * 綜合節內學生各科自由作答（R-4 例外），到時段結束才離場。
+ * 綜合節內學生各科自由作答（R-4 例外），到時段結束才離場；多科生考完為止，教室占用算到本節多科生最長的總作答分鐘（D240，#757）。
  * 提前開考（kind='early'）：科目太多的多科生在特別教室、群組開始時間就開考，全部科目自由作答；
  * 最早可離場＝他所有科目在全校（同考日）最後一場結束時間（R-7、D117）。
  */
@@ -65,6 +65,25 @@ export const subjectMinutes = (rule: EarlyStartRule, group: Pick<MakeupGroup, 'p
   rule.subjectMin?.[subject] ?? group.periodMin;
 
 const collator = new Intl.Collator('zh-Hant', { numeric: true });
+
+/**
+ * 綜合節教室占用結束時間（D240，#757）：本節每位學生各科分鐘加總，取最長的；比名目結束時間晚才回傳。
+ * studentSubjects＝本節每位學生考的科目。排程與 C-5 檢核共用這一個算法。
+ */
+export function finalRoomUntil(
+  slot: Pick<SlotInfo, 'kind' | 'start' | 'end'>,
+  studentSubjects: readonly (readonly string[])[],
+  rule: EarlyStartRule,
+  group: Pick<MakeupGroup, 'periodMin'>,
+): number | undefined {
+  if (slot.kind !== 'final') return undefined;
+  const longest = Math.max(0, ...studentSubjects.map((subs) => subs.reduce((n, sub) => n + subjectMinutes(rule, group, sub), 0)));
+  const until = slot.start + longest;
+  return until > slot.end ? until : undefined;
+}
+
+/** 教室占用結束時間：綜合節有多科生超時就延長，其他時段＝名目結束時間 */
+export const occupiedUntil = (s: Pick<SlotInfo, 'end' | 'roomUntil'>): number => s.roomUntil ?? s.end;
 
 /**
  * F-20 系統建議：
@@ -218,6 +237,14 @@ export function buildSchedule(entries: readonly MakeupEntry[], settings: MakeupS
       if (!s.subjects.includes(e.subject)) s.subjects.push(e.subject);
     }
     for (const s of normal) s.subjects.sort((a, b) => collator.compare(a, b));
+    // D240（#757）：綜合節多科生考完為止，教室占用延到最長的總作答分鐘
+    for (const s of normal) {
+      if (s.kind !== 'final') continue;
+      const bySt = new Map<string, string[]>();
+      for (const e of normalEntries) if (slotOf(e.subject) === s.index) bySt.set(e.studentId, [...(bySt.get(e.studentId) ?? []), e.subject]);
+      const until = finalRoomUntil(s, [...bySt.values()], settings.early, g);
+      if (until !== undefined) s.roomUntil = until;
+    }
     slots.push(...normal);
     works.push({ g, normal, slotOf, early, normalEntries });
     g.grades.forEach((x) => assigned.add(x));
@@ -264,7 +291,7 @@ export function buildSchedule(entries: readonly MakeupEntry[], settings: MakeupS
   const pins = plan.pins ?? [];
 
   const free = (room: MakeupRoom, s: SlotInfo): boolean =>
-    !uses.some((u) => u.roomId === room.id && u.dayId === s.dayId && u.slotId !== s.id && u.start < s.end && s.start < u.end);
+    !uses.some((u) => u.roomId === room.id && u.dayId === s.dayId && u.slotId !== s.id && u.start < occupiedUntil(s) && s.start < u.end);
 
   const place = (s: SlotInfo, g: MakeupGroup, units: Unit[], preferSpecial: boolean): void => {
     const allowed = (g.roomIds ?? settings.rooms.map((r) => r.id)).map((id) => roomById.get(id)).filter((r): r is MakeupRoom => !!r);
@@ -320,7 +347,7 @@ export function buildSchedule(entries: readonly MakeupEntry[], settings: MakeupS
     }
     for (const [roomId, studs] of inRoom) {
       const room = roomById.get(roomId) as MakeupRoom;
-      uses.push({ roomId, dayId: s.dayId, start: s.start, end: s.end, slotId: s.id });
+      uses.push({ roomId, dayId: s.dayId, start: s.start, end: occupiedUntil(s), slotId: s.id });
       const seats = classroomSeats(asClassroom(room));
       [...studs]
         .sort((a, b) => byStudent(a.e, b.e))
@@ -397,7 +424,7 @@ export function peakLoad(schedule: Pick<MakeupSchedule, 'slots' | 'sittings'>, s
     for (const t of [...new Set(ss.map((s) => s.start))].sort((a, b) => a - b)) {
       const n = schedule.sittings.filter((x) => {
         const s = slotById.get(x.slotId);
-        return s && s.dayId === dayId && s.start <= t && t < s.end;
+        return s && s.dayId === dayId && s.start <= t && t < occupiedUntil(s);
       }).length;
       if (n > peak) {
         peak = n;
