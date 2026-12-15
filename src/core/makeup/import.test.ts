@@ -24,6 +24,18 @@ describe('補考匯入：表頭與欄位', () => {
     expect(mapMakeupColumns(['學號', '班級', '座號', '姓名', '科目'])).toMatchObject({ oldClass: 1, oldSeat: 2, subjectName: 4 });
     expect(mapMakeupColumns(['學號', '班級', '舊班', '舊號', '座號', '姓名', '科目名稱'])).toMatchObject({ oldClass: 2, oldSeat: 3 });
   });
+  it('欄名帶學期前綴（1062班級、1071新班）仍對到舊班舊號／新班新號（#727）', () => {
+    const h = ['1062班級', '1062座號', '學號', '科目名稱', '科學分', '科屬性', '分數', '科代碼', '姓名', '1071新班', '1071新號'];
+    expect(mapMakeupColumns(h)).toEqual({ oldClass: 0, oldSeat: 1, studentId: 2, subjectName: 3, credit: 4, attr: 5, score: 6, subjectCode: 7, name: 8, newClass: 9, newSeat: 10 });
+    const p = parseMakeupSheet([h, ['101', '3', '900001', '數學', '2', '必', '45', 'M01', '測試一', '201', '5']]);
+    expect(p.missing).toEqual([]);
+    expect(p.rows[0]).toMatchObject({ oldClass: '101', oldSeat: 3, newClass: '201', newSeat: 5 });
+  });
+  it('前綴只對班、號欄名生效；有明確舊班時不被帶前綴的「班級」搶走；不相干欄不誤認', () => {
+    expect(mapMakeupColumns(['學號', '1062班級', '舊班', '舊號', '1062座號', '姓名', '科目名稱'])).toMatchObject({ oldClass: 2, oldSeat: 3 });
+    const m = mapMakeupColumns(['學號', '姓名', '科目名稱', '1062分數', '1062學號', '12班級', '12345號', '備註']);
+    expect(m).toEqual({ studentId: 0, name: 1, subjectName: 2 });
+  });
   it('表頭不在第一列也找得到', () => {
     expect(findMakeupHeader([['115 學年補考名單'], [], HEADER, fakeRow('900001', '101', 1, '數學')])).toBe(2);
   });
