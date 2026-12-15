@@ -6,7 +6,7 @@ import { effectiveRooms, studentCode } from '../data';
 import { periodGroups } from '../core/detach';
 import { dayName, examSubjectPeriods, slotName } from '../core/periods';
 import { roomsOfDivision } from './rooms';
-import { detachPreview, effectiveMarkRules, examClasses, examEntries, examOverrides, examRooms, seatableEntries } from './seating';
+import { detachPreview, effectiveMarkRules, examClasses, examEntries, examOverrides, examRooms, listeningStudyOf, seatableEntries } from './seating';
 import type { Doc } from './store';
 
 export interface CapacityLine { label: string; seats: number; students: number; ok: boolean; /** 通過時標籤之後的說明 */ detail: string; message: string }
@@ -155,7 +155,7 @@ function studyGroupsOf(doc: Doc, exam: ExamConfig) {
   if (exam.kind === 'bcct' || exam.kind === 'ast') return { applicable: false, groups: [] as StudyGroupRow[], used, reserveAll, avail, spare: [] as number[], roomSeats: [] as number[], spareIds: [] as string[] };
   const { rules } = effectiveMarkRules(doc, exam);
   const entries = seatableEntries(doc, exam);
-  const marks = applyMarks(entries, examClasses(doc, exam), exam.subjects, rules);
+  const marks = applyMarks(entries, examClasses(doc, exam), exam.subjects, rules, { listeningStudy: listeningStudyOf(exam) });
   const overrides = new Set(examOverrides(doc, exam).map((o) => o.code));
   const name = new Map(exam.subjects.map((s) => [s.id, s.name]));
   const listening = new Set(exam.subjects.filter(isListeningSubject).map((s) => s.id));

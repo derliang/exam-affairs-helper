@@ -208,9 +208,13 @@ export function seatingInputOf(doc: Doc, exam: ExamConfig, now: string): RunSeat
     periods: examSubjectPeriods(exam, doc.settings),
     reserveMode: reserveModeOf(exam),
     ...(exam.reserveLayout === 'min-rows' ? { reserveLayout: 'min-rows' as const } : {}),
+    ...(listeningStudyOf(exam) ? { listeningStudy: true } : {}),
     now,
   };
 }
+
+/** 學測英聽那節沒參加的人抽離自習（D240，#756，照 D135⑥）；會考、分科不適用 */
+export const listeningStudyOf = (exam: ExamConfig): boolean => exam.kind === 'gsat';
 
 /** 預備教室排座方式（D94-4）：沒設＝① 同學優先 */
 export const reserveModeOf = (exam: ExamConfig): 'peer' | 'proctor' => exam.reserveSeatMode ?? 'peer';
@@ -336,7 +340,7 @@ export function validationChecks(doc: Doc, exam: ExamConfig, result: SeatingResu
 /** ④ 抽離預覽：依目前規則即時算（不需先排座） */
 export function detachPreview(doc: Doc, exam: ExamConfig): DetachResult {
   const { rules } = effectiveMarkRules(doc, exam);
-  const marks = applyMarks(seatableEntries(doc, exam), examClasses(doc, exam), exam.subjects, rules);
+  const marks = applyMarks(seatableEntries(doc, exam), examClasses(doc, exam), exam.subjects, rules, { listeningStudy: listeningStudyOf(exam) });
   return allocateDetaches({
     subjects: exam.subjects,
     marks,

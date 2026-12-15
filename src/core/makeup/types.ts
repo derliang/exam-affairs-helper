@@ -249,6 +249,11 @@ export interface SlotInfo {
   start: number;
   /** 名目結束時間（獨立節、綜合節＝start＋periodMin；提前開考＝本場學生最晚的最早離場時間） */
   end: number;
+  /**
+   * 綜合節教室占用到幾點（D240，#757）：多科生考卷併一份、考完為止，教室要留到本節多科生最長的總作答分鐘。
+   * 只有比 end 晚才有；排別組教室、C-5 重疊檢查、最擁擠時刻都用這個時間。
+   */
+  roomUntil?: number;
   subjects: string[];
 }
 

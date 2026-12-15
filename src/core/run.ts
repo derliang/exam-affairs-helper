@@ -7,7 +7,7 @@ import { studentCode } from '../data/helpers';
 import { allocateDetaches, overrideWarnings, periodGroupKey, type ReserveMode, type SpecialPlacement } from './detach';
 import type { SubjectPeriod } from './periods';
 import { seatExam } from './exam';
-import { applyMarks } from './marks';
+import { applyMarks, hasListeningStudy } from './marks';
 import { dataVersion } from './version';
 
 export interface RunSeatingInput {
@@ -32,6 +32,8 @@ export interface RunSeatingInput {
   reserveMode?: ReserveMode;
   /** 預備教室座位排法（#258）；沒給＝最少深位 */
   reserveLayout?: 'min-depth' | 'min-rows';
+  /** 學測英聽那節沒參加的人抽離自習（D240，#756）；沒給＝英聽一律不標（舊行為） */
+  listeningStudy?: boolean;
   /** 產生時間（ISO 字串）；由呼叫端給，讓函式保持純粹 */
   now: string;
 }
@@ -59,7 +61,9 @@ export function seatingVersion(input: RunSeatingInput): string {
  */
 function versionExtras(input: RunSeatingInput): Record<string, unknown> {
   const groups = periodGroupKey(input.subjects, input.periods);
-  return { ...(groups ? { periodGroups: groups } : {}), ...(input.reserveMode === 'proctor' ? { reserveMode: 'proctor' } : {}), ...(input.reserveLayout === 'min-rows' ? { reserveLayout: 'min-rows' } : {}) };
+  // D240：英聽自習抽離只在「真的有人沒有英聽」時才放，沒有這種人的考試版本碼與舊版逐位相同；有的舊結果會變過期，重排一次即可
+  const listen = input.listeningStudy && hasListeningStudy(input.entries, input.subjects);
+  return { ...(groups ? { periodGroups: groups } : {}), ...(input.reserveMode === 'proctor' ? { reserveMode: 'proctor' } : {}), ...(input.reserveLayout === 'min-rows' ? { reserveLayout: 'min-rows' } : {}), ...(listen ? { listeningStudy: true } : {}) };
 }
 
 /** 逐人指定的文理組（分科）；沒有任何人指定就回 undefined，行為與以前完全相同 */
@@ -75,7 +79,7 @@ export function runSeating(input: RunSeatingInput): RunSeatingResult {
   const seated = seatExam({ division: input.division, classes: input.classes, classrooms: input.classrooms, codes, ...(entryTracks(seatable) ? { trackOf: entryTracks(seatable)! } : {}) });
   if (!seated.ok) return { ok: false, errors: seated.errors };
 
-  const marks = applyMarks(seatable, input.classes, input.subjects, input.markRules);
+  const marks = applyMarks(seatable, input.classes, input.subjects, input.markRules, { listeningStudy: !!input.listeningStudy });
   const detached = allocateDetaches({
     subjects: input.subjects,
     marks,

@@ -2,7 +2,7 @@
  * 標示規則（D5、D11、D12、D67）。輸出只有抽象標記（absent＝不考、extra＝加考），不含顏色（顏色屬畫面層）。
  * - 標少數（D11）：考的人少就標「加考」，不考的人少就標「不考」。
  * - 接近一半由使用者選、選完鎖定（D12），程式只提醒。
- * - 英聽人人都考，不參與標示與抽離（D67）。
+ * - 英聽人人都考，不參與標示規則（D67）；但學測英聽那節沒參加的人（未參加者、全科缺考者）抽離自習（D240，#756，照 D135⑥）。
  */
 import type { ClassInfo, ExamEntry, Mark, MarkMode, MarkRule, Subject, Track } from '../data/types';
 import { studentCode } from '../data/helpers';
@@ -82,12 +82,21 @@ export function suggestMarks(
   return out;
 }
 
+export interface ApplyMarksOptions {
+  /**
+   * 學測英聽那節沒參加的人抽離自習（D240，#756）：英聽不走標示規則（D67），但沒有英聽的人（未參加者、全科缺考者）
+   * 標「不考」，跟其他科一樣抽離到預備教室，考生與自習生才不會同室（D135⑥）。沒給＝舊行為（英聽一律不標）。
+   */
+  listeningStudy?: boolean;
+}
+
 /** 套用標示規則，產生每位考生每科的標記（標示即抽離，D5） */
 export function applyMarks(
   entries: readonly ExamEntry[],
   classes: readonly ClassInfo[],
   subjects: readonly Subject[],
   rules: readonly MarkRule[],
+  opts: ApplyMarksOptions = {},
 ): Mark[] {
   const byNo = new Map(classes.map((c) => [c.no, c]));
   const listening = new Set(subjects.filter(isListeningSubject).map((s) => s.id));
@@ -101,8 +110,17 @@ export function applyMarks(
       if (rule.mode === 'mark-absent' && !takes) out.push({ code, subjectId: rule.subjectId, mode: 'absent' });
       if (rule.mode === 'mark-extra' && takes) out.push({ code, subjectId: rule.subjectId, mode: 'extra' });
     }
+    if (opts.listeningStudy) {
+      for (const id of listening) if (!e.subjectIds.includes(id)) out.push({ code: studentCode(e.classNo, e.seatNo), subjectId: id, mode: 'absent' });
+    }
   }
   return out;
+}
+
+/** 這份名單裡有沒有人英聽那節要抽離自習（D240）：有英聽科、且有人沒有英聽 */
+export function hasListeningStudy(entries: readonly ExamEntry[], subjects: readonly Subject[]): boolean {
+  const ids = subjects.filter(isListeningSubject).map((s) => s.id);
+  return ids.length > 0 && entries.some((e) => ids.some((id) => !e.subjectIds.includes(id)));
 }
 
 /** 檢查規則：每組每科至多一條（避免重複標示） */

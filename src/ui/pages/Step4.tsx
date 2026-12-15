@@ -96,7 +96,7 @@ export function Step4(p: { doc: Doc; exam: ExamConfig; onChange: (d: Doc) => voi
         <div>
           <h3>各科標示（標少數）</h3>
           <p class="small muted">標示只由組別決定。{allSame > 0 && `全組都考或都不考的 ${allSame} 項不用標示，未列出。`}</p>
-          <More title="說明：X 與 ＋ 的意思">與特殊生需求無關；被標「X」的人抽離自習，被標「＋」的人抽離考試。英聽不標示。</More>
+          <More title="說明：X 與 ＋ 的意思">與特殊生需求無關；被標「X」的人抽離自習，被標「＋」的人抽離考試。英聽不用選標示方式：沒參加的人（未參加者、全科缺考者）英聽那節一律抽離自習。</More>
         </div>
         {shown.length === 0
           ? <Alert tone="ok">每一組每一科都是全考或全不考，不用標示，也沒有人要抽離。</Alert>
