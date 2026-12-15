@@ -8,6 +8,7 @@ import { readXlsx, readFiles, groupByKey, resolveConflicts, xlsxReadErrorText, h
 import { ConflictList, FileResults, filesOfDrop, filesOfInput } from '../../pages/FileResults';
 import {
   SKIP_REASON_TEXT,
+  parseSeat,
   problemKindText,
   type MakeupColumnMap,
   type MakeupField,
@@ -178,6 +179,10 @@ export function MkStep2(p: { s: MakeupSession; onChange: (s: MakeupSession) => v
               ]} />
               <p class="small muted">{ok ? `所有列都有去處。略過的 ${r.skipped.length} 筆記在下方「略過紀錄」，也會出現在 ⑥ 的對帳表。` : '未處理的問題列歸零，才能進下一步；你可以逐筆補上、修改或略過。'}</p>
             </div>
+            {(s.parse.skippedSheets?.length ?? 0) > 0 && (
+              <Alert tone="warn"><b>有工作表沒有匯入</b>
+                <ul class="small">{s.parse.skippedSheets!.map((w) => <li key={w}>{w}</li>)}</ul></Alert>
+            )}
             {s.parse.warnings.length > 0 && (
               <Alert tone="warn"><b>同學號但資料不一致</b>：{s.parse.warnings.length} 項，請確認是同一位學生。
                 <ul class="small">{s.parse.warnings.slice(0, 5).map((w) => <li key={w}>{w}</li>)}</ul>{s.parse.warnings.length > 5 && <span class="small muted">其餘 {s.parse.warnings.length - 5} 項略</span>}</Alert>
@@ -301,7 +306,7 @@ function ProblemCard(p: { prob: MakeupProblem; parse: MakeupParseResult | undefi
   const [mode, setMode] = useState<'none' | 'edit' | 'skip'>('none');
   const [f, setF] = useState({ studentId: d.studentId, oldClass: d.oldClass, oldSeat: Number.isFinite(d.oldSeat) ? String(d.oldSeat) : '', name: d.name, subjectName: d.subjectName, attr: d.attr });
   const set = (k: keyof typeof f, v: string) => setF({ ...f, [k]: v });
-  const save = () => p.onFix({ ...d, studentId: f.studentId.trim(), oldClass: f.oldClass.trim(), oldSeat: f.oldSeat.trim() === '' ? Number.NaN : Number(f.oldSeat), name: f.name.trim(), subjectName: f.subjectName.trim(), attr: f.attr.trim() });
+  const save = () => p.onFix({ ...d, studentId: f.studentId.trim(), oldClass: f.oldClass.trim(), oldSeat: parseSeat(f.oldSeat) ?? Number.NaN, name: f.name.trim(), subjectName: f.subjectName.trim(), attr: f.attr.trim() });
   const noName = prob.kind === 'no-name';
   return (
     <div class="psec stack">

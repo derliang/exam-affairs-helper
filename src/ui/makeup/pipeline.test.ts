@@ -41,12 +41,15 @@ describe('③ 教室夠不夠（F-15：最擁擠時段，不是全日人次）',
     expect(c.ok).toBe(true);
     expect(c.shortage).toBe(0);
   });
-  it('一間教室都沒有：全部排不進去，缺的是人次數', () => {
+  it('一間教室都沒有：全部排不進去，缺的是人數（同一人多科只算 1 席）', () => {
     const s = fakeSession({ rooms: [] });
     const c = roomCheckOf(s);
     expect(c.ok).toBe(false);
     expect(c.enabled).toBe(0);
     expect(c.shortage).toBeGreaterThan(0);
+    const people = new Set(scheduleOf(s).schedule.unplaced.map((u) => u.studentId)).size;
+    expect(Math.max(...c.days.map((d) => d.need))).toBeLessThanOrEqual(people);
+    expect(c.unplacedStudents).toBe(people);
     expect(scheduleOf(s).schedule.unplaced.length).toBe(baseOf(s).entries.length);
   });
   it('教室太小：缺席數＝需求－座位；關掉教室（本次不用）立刻反映', () => {

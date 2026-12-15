@@ -248,6 +248,8 @@ export interface RoomCheck {
   total: number;
   /** 還沒有名單可比 */
   empty: boolean;
+  /** 因教室座位不足而排不進任何考場的學生數（人，不是人次） */
+  unplacedStudents: number;
 }
 
 export function roomCheckOf(s: MakeupSession): RoomCheck {
@@ -255,10 +257,13 @@ export function roomCheckOf(s: MakeupSession): RoomCheck {
   const { schedule, peak } = scheduleOf(s);
   const dayOf = new Map(b.settings.groups.map((g) => [g.id, g.dayId]));
   const days = peak.map((pk): RoomDayCheck => {
-    const lost = schedule.unplaced.filter((u) => u.groupId && dayOf.get(u.groupId) === pk.dayId).length;
+    // 排不進教室的是「人」不是「人次」：同一位學生多科排不進只算 1 席（原本按科數算，缺額被誇大）
+    const lost = new Set(schedule.unplaced.filter((u) => u.groupId && dayOf.get(u.groupId) === pk.dayId).map((u) => u.studentId)).size;
     const need = pk.peak + lost;
-    return { dayId: pk.dayId, label: b.settings.days.find((d) => d.id === pk.dayId)?.label ?? pk.dayId, seats: pk.seats, need, at: pk.at, ok: need <= pk.seats };
+    // 總座位夠，但時段或教室限制仍讓人排不進去時，也不能算通過
+    return { dayId: pk.dayId, label: b.settings.days.find((d) => d.id === pk.dayId)?.label ?? pk.dayId, seats: pk.seats, need, at: pk.at, ok: need <= pk.seats && lost === 0 };
   });
   const shortage = Math.max(0, ...days.map((d) => d.need - d.seats));
-  return { days, ok: shortage === 0, shortage, enabled: b.settings.rooms.length, total: s.rooms.length, empty: b.entries.length === 0 };
+  const unplacedStudents = new Set(schedule.unplaced.filter((u) => u.groupId).map((u) => u.studentId)).size;
+  return { days, ok: days.every((d) => d.ok), shortage, enabled: b.settings.rooms.length, total: s.rooms.length, empty: b.entries.length === 0, unplacedStudents };
 }

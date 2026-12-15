@@ -12,6 +12,7 @@ import { PhaseGuard } from './AstRelease';
 import { LeaveCard } from './AstLeave';
 import { astCapacity, astModeOf, astPlan, astPlanPending, MODE_LABEL } from './model';
 import { resetStudyCapacity, stepStudyCapacity, studyAdjust } from './roomEdit';
+import { classText } from '../../import/multiFile';
 
 /** 分科教室列的額外欄：自習容量（預設＝可排座位，可手動調高；稿 v2.34 ③）。教室列本身用全站同一個 RoomList（D138） */
 function StudyCap(p: { shared: Classroom; onChange: (r: Classroom) => void }) {
@@ -121,7 +122,7 @@ export function AstStep3(p: { doc: Doc; exam: ExamConfig; onChange: (d: Doc) => 
             <div class="cp" style={classColorVars(c.colorIndex)} data-c={c.colorIndex} key={c.no}>
               <strong>{c.name}</strong>
               <span>{String(c.no).padStart(2, '0')} 班・{roster.filter((s) => s.classNo === c.no).length} 人</span>
-              <Seg<Track> label={`${c.name}班文理組`} value={(c.track ?? '') as Track} onChange={(t) => p.onChange(setClassTrack(doc, 'senior', c.no, t))}
+              <Seg<Track> label={`${classText(c.no, c.name)}文理組`} value={(c.track ?? '') as Track} onChange={(t) => p.onChange(setClassTrack(doc, 'senior', c.no, t))}
                 options={[{ value: 'science', label: '理組' }, { value: 'liberal', label: '文組' }]} />
             </div>
           ))}

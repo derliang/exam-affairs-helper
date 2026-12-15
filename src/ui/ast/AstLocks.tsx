@@ -3,6 +3,7 @@ import type { AstLocks, ExamConfig } from '../../data';
 import { Alert, Badge, Button, EmptyState } from '../components';
 import { updateExam, type Doc } from '../store';
 import type { AstPlan, AstSlot } from './model';
+import { classText } from '../../import/multiFile';
 
 type Seat = NonNullable<AstLocks['seats']>[number];
 
@@ -38,7 +39,7 @@ export function LockCard(p: {
   const slotText = (id: string): string => p.plan.input.slots.findIndex((x) => x.id === id) >= 0 ? (id === slot.id ? `${slot.label}（${slot.subjectLabel}）` : id) : id;
   const rows: { kind: string; slot: string; where: string; what: string; remove: () => void }[] = [
     ...(L.rooms ?? []).map((r, i) => ({ kind: '教室用途', slot: slotText(r.slotId), where: p.roomName(r.roomId), what: `這間教室這個時段維持「${r.use === 'exam' ? '考場' : '自習'}」，重排不改`, remove: () => save({ ...L, rooms: (L.rooms ?? []).filter((_, j) => j !== i) }) })),
-    ...(L.classes ?? []).map((r, i) => ({ kind: '班級考場', slot: slotText(r.slotId), where: p.roomName(r.roomId), what: `${p.classes.get(r.classNo) ?? r.classNo}班在這間考場考試，重排不換間`, remove: () => save({ ...L, classes: (L.classes ?? []).filter((_, j) => j !== i) }) })),
+    ...(L.classes ?? []).map((r, i) => ({ kind: '班級考場', slot: slotText(r.slotId), where: p.roomName(r.roomId), what: `${classText(r.classNo, p.classes.get(r.classNo) ?? String(r.classNo))}在這間考場考試，重排不換間`, remove: () => save({ ...L, classes: (L.classes ?? []).filter((_, j) => j !== i) }) })),
     ...(L.seats ?? []).map((r, i) => ({ kind: '單一座位', slot: slotText(r.slotId), where: `${p.roomName(r.roomId)} ${r.row}-${r.depth}`, what: `${r.code} ${students.get(r.code) ?? ''} 固定坐這個座位`, remove: () => save({ ...L, seats: (L.seats ?? []).filter((_, j) => j !== i) }) })),
   ];
   const dis = p.frozen;

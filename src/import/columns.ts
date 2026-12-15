@@ -69,11 +69,17 @@ export function parseClassNo(cell: string, classNames: readonly string[] = []): 
   const m = c.match(/(\d+)(?!.*\d)/);
   if (!m) return null;
   const n = Number(m[1]);
-  return n > 0 && n < 100 ? n : null;
+  if (n > 0 && n < 100) return n;
+  // 校務系統常用三碼「年級＋班序」（301＝三年一班）：首位是年級、後兩碼是 1～99 的班序時取後兩碼
+  if (n >= 100 && n < 1000 && /^[1-9]$/.test(m[1]!.charAt(0))) {
+    const k = n % 100;
+    if (k > 0) return k;
+  }
+  return null;
 }
 
 export function parseSeatNo(cell: string): number | null {
-  const c = normalizeCell(cell);
+  const c = normalizeCell(cell).replace(/號$/, '');
   if (!/^\d{1,2}$/.test(c)) return null;
   const n = Number(c);
   return n > 0 ? n : null;

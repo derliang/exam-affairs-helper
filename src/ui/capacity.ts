@@ -2,7 +2,7 @@
 import type { ExamConfig, Track } from '../data';
 import { applyMarks } from '../core';
 import { isListeningSubject } from '../core/marks';
-import { studentCode } from '../data';
+import { effectiveRooms, studentCode } from '../data';
 import { periodGroups } from '../core/detach';
 import { dayName, examSubjectPeriods, slotName } from '../core/periods';
 import { roomsOfDivision } from './rooms';
@@ -148,7 +148,8 @@ export function roomsNeeded(seats: readonly number[], exam: number, study: numbe
 
 /** 各組節次的自習容量（不含實際逐科分配的檢查）；reserveNeed 與 studyCapacity 共用 */
 function studyGroupsOf(doc: Doc, exam: ExamConfig) {
-  const reserveAll = roomsOfDivision(doc.settings.classrooms, exam.division, { classes: doc.settings.classes, exams: doc.exams }).filter((r) => r.kind === 'reserve');
+  // 用這次考試的專用座位（#210）：和下面 used（examRooms）同一個口徑，間數與夠不夠才不會互相矛盾
+  const reserveAll = roomsOfDivision(effectiveRooms(exam, doc.settings.classrooms), exam.division, { classes: doc.settings.classes, exams: doc.exams }).filter((r) => r.kind === 'reserve');
   const used = examRooms(doc, exam).filter((r) => r.kind === 'reserve');
   const avail = used.reduce((n, r) => n + r.seatCount, 0);
   if (exam.kind === 'bcct' || exam.kind === 'ast') return { applicable: false, groups: [] as StudyGroupRow[], used, reserveAll, avail, spare: [] as number[], roomSeats: [] as number[], spareIds: [] as string[] };

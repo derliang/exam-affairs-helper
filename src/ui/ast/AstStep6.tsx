@@ -9,7 +9,7 @@ import { Alert, Badge, Button, FormatButton, Seg, StepHead } from '../components
 import { AST_STEP_BLURBS } from '../nav';
 import { examEntries } from '../seating';
 import type { Doc } from '../store';
-import { download, downloadMany, markDownloaded, kb, noticeOf, openPrintPage } from '../pages/Step6';
+import { blockedPagesText, deliverFiles, download, markDownloaded, kb, noticeOf, openPrintPage } from '../pages/Step6';
 import { phaseOf } from '../../core/astD99/release';
 import { PhaseCard, VersionCard } from './AstRelease';
 import { astPlan, astSnapshotMismatch } from './model';
@@ -57,7 +57,7 @@ export async function runAstExport(o: AstOutputs, keys: AstOutputKey[], format: 
 }
 
 /** ⑥ 分科下載（DESIGN 10.19、D101；AST-2）：五份輸出共用同一份方案，頁尾同一個版本碼；預覽用與下載相同的頁面模型 */
-export function AstStep6(p: { doc: Doc; exam: ExamConfig; onGoStep: (n: 2 | 3 | 5) => void; onChange?: (d: Doc) => void; onExams?: () => void; loadFonts?: () => Promise<Loaded> }) {
+export function AstStep6(p: { doc: Doc; exam: ExamConfig; onGoStep: (n: 2 | 3 | 5) => void; onChange?: (d: Doc) => void; onDownloaded?: (examId: string) => void; onExams?: () => void; loadFonts?: () => Promise<Loaded> }) {
   const { doc, exam } = p;
   const [format, setFormat] = useState<ExportFormat>('word');
   const [paper, setPaper] = useState<LabelPaper>('B4');
@@ -91,11 +91,12 @@ export function AstStep6(p: { doc: Doc; exam: ExamConfig; onGoStep: (n: 2 | 3 | 
       const fails: string[] = [];
       const res = await runAstExport(outs, keys, format, paper, exam.name, loader, (i, n, l) => setProg(`第 ${i + 1}／${n} 個檔：${l}`), (l, m) => fails.push(`「${l}」產生失敗（${m}）`));
       if (res.length === 0) throw new Error(fails.join('、') || '沒有可下載的檔案');
-      for (const f of res.filter((x) => x.mime === 'text/html')) { if (!openPrintPage(f)) throw new Error('瀏覽器擋住了新視窗，請允許本網站開啟彈出視窗後再按一次。'); }
-      await downloadMany(res.filter((x) => x.mime !== 'text/html'));
+      const blockedPages = await deliverFiles(res);
       setResults(res);
-      if (fails.length) setErr(`其他檔案已照常下載；${fails.join('、')}。`);
-      p.onChange?.(markDownloaded(doc, exam.id));
+      const notes = [...(fails.length ? [`其他檔案已照常下載；${fails.join('、')}。`] : []), ...(blockedPages.length ? [blockedPagesText(blockedPages)] : [])];
+      if (notes.length) setErr(notes.join(''));
+      if (p.onDownloaded) p.onDownloaded(exam.id);
+      else p.onChange?.(markDownloaded(doc, exam.id));
     } catch (e) { setErr(e instanceof Error ? e.message : String(e)); } finally { setBusy(false); setProg(''); }
   };
 
@@ -170,8 +171,8 @@ export function AstStep6(p: { doc: Doc; exam: ExamConfig; onGoStep: (n: 2 | 3 | 
         {results && (
           <div class="psec">
             <Alert tone="ok"><b>{format === 'word' ? '下載已送出' : '已開啟列印用頁面'}</b>{format === 'word' ? noticeOf(results) : '，請在新視窗選「列印」→ 目的地選「另存為 PDF」。'}</Alert>
-            <div class="rtw"><table class="t compact rt-t rt-a"><thead><tr><th>檔案</th><th>內容</th><th>大小</th>{format === 'word' && <th></th>}</tr></thead>
-              <tbody>{results.map((f) => <tr key={f.name}><td><b>{f.name}</b></td><td class="muted">{f.desc}</td><td>{kb(typeof f.data === 'string' ? f.data.length : f.data.byteLength)}</td>{format === 'word' && <td><Button small onClick={() => download(f)}>再下載</Button></td>}</tr>)}</tbody></table></div>
+            <div class="rtw"><table class="t compact rt-t rt-a"><thead><tr><th>檔案</th><th>內容</th><th>大小</th><th></th></tr></thead>
+              <tbody>{results.map((f) => <tr key={f.name}><td><b>{f.name}</b></td><td class="muted">{f.desc}</td><td>{kb(typeof f.data === 'string' ? f.data.length : f.data.byteLength)}</td><td>{f.mime === 'text/html' ? <Button small onClick={() => openPrintPage(f)}>再開啟</Button> : <Button small onClick={() => download(f)}>再下載</Button>}</td></tr>)}</tbody></table></div>
             <p class="small muted">本次版本碼：<Badge>{outs?.version ?? ''}</Badge>（頁尾相同，產生時間 {footerText(new Date().toISOString(), outs?.version ?? '').split('　')[0]}）</p>
             {format === 'word' && <Alert tone="warn">修改 Word 文件後，請自行重新核對；系統不會驗證改後內容。</Alert>}
             {p.onExams && <div><Button kind="primary" onClick={p.onExams}>回模擬考</Button></div>}

@@ -25,7 +25,7 @@ import {
 import { examSubjectPeriods } from '../core/periods';
 import { isListeningSubject } from '../core/marks';
 import { examYear, type Doc, type Result } from './store';
-import { rosterFor, viewForYear } from './rosterYears';
+import { classesFor, rosterFor, viewForYear } from './rosterYears';
 import { roomsMissingTrack } from './rooms';
 
 export type StepNo = 1 | 2 | 3 | 4 | 5 | 6;
@@ -38,8 +38,9 @@ export interface Blocker {
 
 const filesOf = (doc: Doc, examId: string) => doc.examFiles?.[examId] ?? {};
 
+/** 這次考試的班級：取「考試所屬學年度」的班級資料（與 rosterFor 同一年度；切到別的學年度後回頭重排舊考試才不會用錯班名、組別） */
 export const examClasses = (doc: Doc, exam: ExamConfig): ClassInfo[] =>
-  doc.settings.classes.filter((c) => c.division === exam.division);
+  classesFor(doc, exam).filter((c) => c.division === exam.division);
 
 /** #503：班級顯示順序＝共用設定「班級資料」清單的順序（使用者可自訂，store.moveClass）；不在清單的排最後。只影響畫面排列，不影響排座引擎 */
 export function classOrderOf(doc: Doc, exam: ExamConfig): (classNo: number) => number {
@@ -486,7 +487,7 @@ export function groupTable(doc: Doc, exam: ExamConfig): { code: string; count: n
   const trackN = new Map<string, { science: number; liberal: number }>();
   for (const e of examEntries(doc, exam)) {
     const code = e.groupCode ?? '（未填）';
-    const tk = doc.settings.classes.find((c) => c.division === exam.division && c.no === e.classNo)?.track;
+    const tk = examClasses(doc, exam).find((c) => c.no === e.classNo)?.track;
     const tn = trackN.get(code) ?? { science: 0, liberal: 0 };
     if (tk === 'science') tn.science++; else if (tk === 'liberal') tn.liberal++;
     trackN.set(code, tn);

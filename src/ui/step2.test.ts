@@ -36,3 +36,19 @@ describe('② 考試名單匯入', () => {
     expect(r.students).toHaveLength(1);
   });
 });
+
+describe('會考考試名單：備註與缺考', () => {
+  const e: ExamConfig = {
+    ...exam(1), kind: 'bcct', division: 'junior',
+    subjects: [{ id: 'chinese', name: '國文' }, { id: 'en-read', name: '英語閱讀' }, { id: 'en-listen', name: '英語聽力' }, { id: 'math', name: '數學' }],
+  };
+  const rows = (note: string) => [{ name: 's', rows: [['班級', '座號', '姓名', '備註'], ['01', '1', '測試甲', note]] }];
+  it('特殊需求說明（不是缺考）不可拿掉考科', () => {
+    const r = parseExamWorkbook(rows('英文需要放大卷'), e, []);
+    expect(r.entries[0]?.subjectIds).toEqual(['chinese', 'en-read', 'en-listen', 'math']);
+  });
+  it('寫明缺考時才拿掉，英文缺考同時拿掉閱讀與聽力', () => {
+    const r = parseExamWorkbook(rows('缺英'), e, []);
+    expect(r.entries[0]?.subjectIds).toEqual(['chinese', 'math']);
+  });
+});

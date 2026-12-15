@@ -1,6 +1,7 @@
 /** 元件庫：只用 tokens 變數與 app.css 類別，不寫死色碼 */
 import { createContext, type ComponentChildren, type JSX } from 'preact';
-import { useContext, useEffect, useState } from 'preact/hooks';
+import { useContext, useEffect, useRef, useState } from 'preact/hooks';
+import { useDialogFocus } from './useDialogFocus';
 import { classColorVars } from '../colors';
 import { STEP_BLURBS, UNDO_HINT, type ConfirmCopy, type Flow, type NextAction } from '../flow';
 import type { StepNo } from '../seating';
@@ -78,9 +79,11 @@ export function Modal(p: { title: string; onClose: () => void; children: Compone
     window.addEventListener('keydown', h);
     return () => window.removeEventListener('keydown', h);
   }, [p.onClose]);
+  const box = useRef<HTMLDivElement>(null);
+  useDialogFocus(box);
   return (
     <div class="mfade" onClick={(e) => e.target === e.currentTarget && p.onClose()}>
-      <div class="modal" role="dialog" aria-modal="true" aria-label={p.title}>
+      <div class="modal" role="dialog" aria-modal="true" aria-label={p.title} ref={box}>
         <h3>{p.title}</h3>
         <div class="t">{p.children}</div>
         {p.actions && <div class="acts">{p.actions}</div>}

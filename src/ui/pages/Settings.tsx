@@ -14,6 +14,7 @@ import { RosterIO } from './RosterIO';
 import { ScheduleTab } from './Schedule';
 import { allFeatures, withFeature } from '../features';
 import { addClass, addStudent, moveClass, nextClassNo, validateClassName, classUsage, removeClass, removeStudent, renameClass, searchStudents, setClassColor, setClassTrack, updateStudent, type Doc } from '../store';
+import { classText } from '../../import/multiFile';
 
 type Tab = 'roster' | 'classes' | 'school' | 'rooms' | 'sched' | 'features';
 const TABS: { value: Tab; label: string }[] = [
@@ -287,9 +288,9 @@ function Classes({ doc, onChange, division }: Props) {
                   <td class="ti" data-label="班級"><ClassChip colorIndex={c.colorIndex}>{String(c.no).padStart(2, '0')} {c.name}</ClassChip></td>
                   <td data-label="名稱"><input class="input" style="min-width:90px;max-width:120px" value={c.name} aria-label={`第${c.no}班名稱`}
                     onChange={(e) => run(renameClass(doc, division, c.no, e.currentTarget.value))} /></td>
-                  {!isJ && <td data-label="文理組"><Seg<Track> label={`${c.name}班文理組`} value={c.track ?? 'science'} options={trackOpts} onChange={(tr) => onChange(setClassTrack(doc, division, c.no, tr))} /></td>}
+                  {!isJ && <td data-label="文理組"><Seg<Track> label={`${classText(c.no, c.name)}文理組`} value={c.track ?? 'science'} options={trackOpts} onChange={(tr) => onChange(setClassTrack(doc, division, c.no, tr))} /></td>}
                   <td data-label="班級色" class="wide">
-                    <div class="swatches" role="group" aria-label={`${c.name}班班級色`}>
+                    <div class="swatches" role="group" aria-label={`${classText(c.no, c.name)}班級色`}>
                       {Array.from({ length: CLASS_COLOR_COUNT }, (_, i) => (
                         <button type="button" key={i} aria-pressed={c.colorIndex === i + 1} aria-label={`改成第 ${i + 1} 色 ${CLASS_COLOR_NAMES[i]}`} title={`${i + 1} ${CLASS_COLOR_NAMES[i]}`}
                           style={`background:var(--c${i + 1}-bg);border-color:var(--c${i + 1}-line)`}
@@ -299,8 +300,8 @@ function Classes({ doc, onChange, division }: Props) {
                     {clash.length > 0 && <div class="hint">與 {clash.map((n) => String(n).padStart(2, '0')).join('、')} 班同色；黑白列印請核對班級名稱。</div>}
                   </td>
                   <td data-label="順序" class="noL"><span class="btnrow" style="flex-wrap:nowrap;gap:4px">
-                    <Button small disabled={i === 0} onClick={() => onChange(moveClass(doc, division, c.no, -1))}><span aria-label={`${c.name}班往前移`}>▲</span></Button>
-                    <Button small disabled={i === list.length - 1} onClick={() => onChange(moveClass(doc, division, c.no, 1))}><span aria-label={`${c.name}班往後移`}>▼</span></Button>
+                    <Button small disabled={i === 0} onClick={() => onChange(moveClass(doc, division, c.no, -1))}><span aria-label={`${classText(c.no, c.name)}往前移`}>▲</span></Button>
+                    <Button small disabled={i === list.length - 1} onClick={() => onChange(moveClass(doc, division, c.no, 1))}><span aria-label={`${classText(c.no, c.name)}往後移`}>▼</span></Button>
                   </span></td>
                   <td class="act">{(() => {
                     const u = classUsage(doc, division, c.no);

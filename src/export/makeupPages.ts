@@ -237,7 +237,7 @@ export function buildRollCallPages(i: MakeupPaperInput): TablePageModel[] {
   return i.outputs.rollCalls.map((sheet) => {
     const s = c.slot(sheet.slotId);
     const rows: string[][] = sheet.rows.map((r) => [r.studentId, r.oldClass, pad2(r.oldSeat), r.name, r.subjects.join('、'), String(r.paperCount), r.note]);
-    const kinds: ('exam' | 'multi' | undefined)[][] = sheet.rows.map((r) => (r.paperCount > 1 ? Array(7).fill('multi') : []));
+    const kinds: ('exam' | 'multi' | undefined)[][] = sheet.rows.map((r) => (r.paperCount > 1 ? Array(7).fill('multi') : Array(7).fill(undefined)));
     for (const [paper, n] of Object.entries(sheet.paperTotals).sort(([a], [b]) => a.localeCompare(b))) {
       rows.push(['統計', '', '', '', paper, String(n), '實到：　　缺考：']);
       kinds.push(Array(7).fill('exam'));

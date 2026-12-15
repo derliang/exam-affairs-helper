@@ -56,6 +56,8 @@ const report = (sink: Sink, row: number, kind: RosterProblem['kind'], message: s
 function parseTall(rows: readonly (readonly string[])[], h: number, opts: RosterOptions): RosterResult {
   const col = mapColumns(rows[h] ?? []);
   const sink: Sink = { issues: [], problems: [] };
+  // 沒有班級欄：先講清楚整體原因，不要只讓每一列各報「班級或座號無法辨識」
+  if (col.classNo === undefined) sink.issues.push({ row: h + 1, message: '找不到「班級」欄，請確認表頭有「班級」或「班別」' });
   const students: Student[] = [];
   const seen = new Set<string>();
   for (let i = h + 1; i < rows.length; i++) {

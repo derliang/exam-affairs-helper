@@ -63,6 +63,21 @@ export const noticeOf = (files: readonly OutputFile[]): string =>
   wordNoticeText(files.filter((f) => f.mime !== 'text/html').length, files.filter((f) => f.mime === 'text/html').length);
 
 /** PDF：開新視窗顯示列印用頁面，使用者選「另存為 PDF」（D29，不直接列印 D69） */
+/**
+ * 送出一批輸出檔：先下載 Word／Excel，再開列印頁。
+ * 列印頁要開新視窗，產生檔案花了幾秒之後瀏覽器常會擋；被擋的不可讓整批中止（否則 Word 檔一個都沒下載），
+ * 回傳被擋的列印頁檔名，由畫面提示使用者在結果表按「再開啟」（新的點擊不會被擋）。
+ */
+export async function deliverFiles(files: OutputFile[]): Promise<string[]> {
+  await downloadMany(files.filter((x) => x.mime !== 'text/html'));
+  const blocked: string[] = [];
+  for (const f of files.filter((x) => x.mime === 'text/html')) if (!openPrintPage(f)) blocked.push(f.name);
+  return blocked;
+}
+
+export const blockedPagesText = (names: readonly string[]): string =>
+  `瀏覽器擋住了 ${names.length} 個列印頁（${names.join('、')}），其他檔案已照常送出。請允許本網站開啟彈出視窗後，在下表按該列的「再開啟」。`;
+
 export function openPrintPage(f: OutputFile): boolean {
   const w = window.open('', '_blank');
   if (!w) return false;
@@ -147,6 +162,8 @@ export function Step6(p: {
   onGoStep: (n: 2 | 3 | 5) => void;
   /** 下載後記錄「已下載」（#397，供列表進度條）；沒傳就不記錄 */
   onChange?: (d: Doc) => void;
+  /** 下載完成：由 App 以「最新」資料標記已下載（下載要好幾秒，期間的修改或復原不可被下載前的舊資料蓋掉） */
+  onDownloaded?: (examId: string) => void;
   /** 完成後「回模擬考」 */
   onExams?: () => void;
   /** 測試或預覽可注入字型載入；預設延遲載入真實字型 */
@@ -212,15 +229,17 @@ export function Step6(p: {
       const again = relevant(preflight(prepared.input, oo, { stale, unresolvedDiffs: diffs, unappliedDiffs: unapplied }, env.has));
       const hit = again.filter((i) => i.level === 'block');
       if (hit.length) { setErr(`無法下載：${hit.map((i) => i.text).join('；')}`); return; }
+      // 第一次按下載前字型還沒載入，罕用字等提醒要載入後才看得出來：有畫面上原本沒有的提醒就先停，讓使用者看過再按一次（D44）
+      const fresh = fontState ? [] : again.filter((i) => i.level !== 'block' && !issues.some((j) => j.text === i.text));
+      if (fresh.length) { setErr(`下載前請先確認：${fresh.map((i) => i.text).join('；')}。確認後請再按一次下載。`); return; }
       const out = mainNone ? [] : await runExport(prepared.input, oo, { fonts: env.fonts });
       for (const x of chosenExtras) out.push(...(await x.run({ doc: p.doc, exam, format: fmt })));
-      for (const f of out.filter((x) => x.mime === 'text/html')) {
-        if (!openPrintPage(f)) throw new Error('瀏覽器擋住了新視窗，請允許本網站開啟彈出視窗後再按一次。');
-      }
-      await downloadMany(out.filter((x) => x.mime !== 'text/html'));
+      const blockedPages = await deliverFiles(out);
       setDoneFmt(fmt);
       setResults(out);
-      p.onChange?.(markDownloaded(p.doc, exam.id));
+      if (blockedPages.length) setErr(blockedPagesText(blockedPages));
+      if (p.onDownloaded) p.onDownloaded(exam.id);
+      else p.onChange?.(markDownloaded(p.doc, exam.id));
     } catch (e) {
       setErr(e instanceof Error ? e.message : String(e));
     } finally {
@@ -310,9 +329,9 @@ export function Step6(p: {
             {doneFmt === 'word' ? noticeOf(results) : '，請在新視窗選「列印」→ 目的地選「另存為 PDF」。'}
           </Alert>
           <div class="rtw"><table class="t compact rt-t rt-a">
-            <thead><tr><th>檔案</th><th>內容</th><th>大小</th>{doneFmt === 'word' && <th></th>}</tr></thead>
+            <thead><tr><th>檔案</th><th>內容</th><th>大小</th><th></th></tr></thead>
             <tbody>{results.map((f) => (
-              <tr key={f.name}><td><b>{f.name}</b></td><td class="muted">{f.desc}</td><td>{kb(typeof f.data === 'string' ? f.data.length : f.data.byteLength)}</td>{doneFmt === 'word' && <td>{f.mime === 'text/html' ? <Button small onClick={() => openPrintPage(f)}>再開啟</Button> : <Button small onClick={() => download(f)}>再下載</Button>}</td>}</tr>
+              <tr key={f.name}><td><b>{f.name}</b></td><td class="muted">{f.desc}</td><td>{kb(typeof f.data === 'string' ? f.data.length : f.data.byteLength)}</td><td>{f.mime === 'text/html' ? <Button small onClick={() => openPrintPage(f)}>再開啟</Button> : <Button small onClick={() => download(f)}>再下載</Button>}</td></tr>
             ))}</tbody>
           </table></div>
           <p class="small muted">本次文件版本：<Badge>{prepared.ok ? prepared.input.result.dataVersion : ''}</Badge>（頁尾相同）</p>

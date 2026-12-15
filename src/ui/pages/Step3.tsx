@@ -10,6 +10,7 @@ import { newClassRoomIds, roomsMissingTrack } from '../rooms';
 import { examEntries, examRooms, seatableEntries } from '../seating';
 import { addedReserveIds, markRoomsBefore, takeRoomsBefore } from '../pendingNewRooms';
 import { setClassTrack, updateExam, type Doc } from '../store';
+import { classText } from '../../import/multiFile';
 
 /** ③ 教室設定：標題卡、狀態檢核卡（理組／文組分列＋預備教室）、班級（文理組）卡、教室與座位卡（原型 v3） */
 export function Step3(p: { doc: Doc; exam: ExamConfig; onChange: (d: Doc) => void; onToRooms?: () => void; onToSchool?: () => void; onToRoster?: () => void }) {
@@ -116,7 +117,7 @@ export function Step3(p: { doc: Doc; exam: ExamConfig; onChange: (d: Doc) => voi
                 <div class="cp" data-c={c.colorIndex} key={c.no}>
                   <strong>{c.name}</strong>
                   <span>{String(c.no).padStart(2, '0')} 班・{roster.filter((s) => s.classNo === c.no).length} 人</span>
-                  <Seg<Track> label={`${c.name}班文理組`} value={(c.track ?? '') as Track} onChange={(t) => p.onChange(setClassTrack(doc, exam.division, c.no, t))}
+                  <Seg<Track> label={`${classText(c.no, c.name)}文理組`} value={(c.track ?? '') as Track} onChange={(t) => p.onChange(setClassTrack(doc, exam.division, c.no, t))}
                     options={[{ value: 'science', label: '理組' }, { value: 'liberal', label: '文組' }]} />
                 </div>
               ))}
