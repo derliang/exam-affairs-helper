@@ -1273,8 +1273,6 @@ code,pre,kbd,samp,textarea,input{word-break:normal;overflow-wrap:anywhere}
 .step small{text-wrap:balance}
 /* D233（Issue 690）：表格內的下拉最少看得到目前的值 */
 table select.input{min-width:7.5em}
-/* 下拉撐住欄寬時，由同列的科目名換行讓位（中文可在詞間換行） */
-table tr:has(select.input) td.ti b{word-break:normal}
 .tcard .subj{text-wrap:balance}
 .ws{grid-template-columns:248px minmax(0,1fr) 260px}.ws.wide{grid-template-columns:248px minmax(0,1fr)}
 @media (max-width:1060px){.ws,.ws.wide{grid-template-columns:248px minmax(0,1fr)}.ws .side-r{grid-column:1/-1}}

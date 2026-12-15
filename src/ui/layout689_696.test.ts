@@ -13,9 +13,10 @@ describe('D233 版面', () => {
     expect(readFileSync('src/ui/makeup/pages/MkDashParts.tsx', 'utf8')).toContain('rt-t rt-wide');
     expect(css).toContain('.rt-t.rt-mx.rt-wide:not(.rt-keep) td:not(.ti){flex:1 1 88px;min-width:auto;max-width:100%}');
   });
-  it('690：表格內下拉最小寬，科目名讓位', () => {
+  it('690：表格內下拉最小寬；科目名不逐字斷行，窄寬改標準小卡（D236）', () => {
     expect(css).toContain('table select.input{min-width:7.5em}');
-    expect(css).toContain('table tr:has(select.input) td.ti b{word-break:normal}');
+    expect(css).not.toContain('tr:has(select.input) td.ti b');
+    expect(readFileSync('src/ui/makeup/pages/MkStep5.tsx', 'utf8')).toMatch(/<h3>科目怎麼排<\/h3>[\s\S]{0,200}<table class="t compact rt-t">/);
   });
   it('691：教室用途表切換點 640px', () => {
     expect(css).toMatch(/@container \(max-width:640px\)\{\s+\.ut thead/);
