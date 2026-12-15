@@ -121,6 +121,8 @@ export interface MakeupParseResult {
   problems: MakeupProblem[];
   /** F-12：同學號但姓名或舊班舊號不一致（不擋，提示） */
   warnings: string[];
+  /** 多工作表時，有資料卻因表頭不完整整張沒匯入的工作表說明（不擋，提示） */
+  skippedSheets?: string[];
 }
 
 /** 處理完問題列後的名單（排程的輸入） */

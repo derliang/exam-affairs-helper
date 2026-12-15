@@ -71,6 +71,8 @@ export async function readFile<T>(
   if (text === null) return null;
   const main = decode(text, validate);
   if (main.ok) return { data: main.data };
+  // 主檔來自較新版本的程式：不可退回讀舊備份，否則下次存檔會用舊資料蓋掉較新的主檔
+  if (main.reason === 'newer-version') throw new StorageError(path, main.reason, main.message);
   const bakText = await fs.readText(`${path}.bak`);
   if (bakText !== null) {
     const bak = decode(bakText, validate);
@@ -132,7 +134,13 @@ export async function loadDoc(fs: DirFS): Promise<Loaded<Doc>> {
   const exams: ExamConfig[] = [];
   for (const id of await fs.listDirs('exams')) {
     const e = note(await readFile(fs, `${examDir(id)}/exam.json`, isExam));
-    if (e) exams.push(e);
+    if (!e) continue;
+    // 資料夾名稱與內容的 id 不符（雲端同步衝突產生「exam-1 (1)」、手動複製改名）：不載入，免得讀錯檔或出現兩場同一考試；檔案原樣保留
+    if (e.id !== id) {
+      warnings.push(`exams/${id} 的資料夾名稱和內容不符（可能是雲端同步產生的副本），沒有載入；檔案原樣保留`);
+      continue;
+    }
+    exams.push(e);
   }
   exams.sort((a, b) => a.createdAt.localeCompare(b.createdAt));
   const makeups: MakeupSession[] = [];
@@ -159,6 +167,15 @@ export async function loadDoc(fs: DirFS): Promise<Loaded<Doc>> {
 }
 
 const EXAM_FILES = ['exam.json', 'entries.json', 'diffs.json', 'overrides.json', 'result.json'];
+
+/** 這個考試資料夾是不是「被刪除的那場考試」本身：內容的 id 和資料夾名稱相符（或讀不到內容）才清掉；
+ *  名稱不符的副本（同步衝突、手動複製）不是程式建立的，不可刪 */
+async function isOwnExamDir(fs: DirFS, id: string): Promise<boolean> {
+  const text = await fs.readText(`${examDir(id)}/exam.json`);
+  if (text === null) return true;
+  const d = decode(text, isExam);
+  return !d.ok || d.data.id === id;
+}
 
 export async function saveDoc(fs: DirFS, doc: Doc): Promise<void> {
   await writeFile(fs, 'settings.json', doc.settings);
@@ -187,7 +204,7 @@ export async function saveDoc(fs: DirFS, doc: Doc): Promise<void> {
   }
   // 被刪除的模擬考：移除其檔案（含備份）
   for (const id of await fs.listDirs('exams')) {
-    if (keep.has(id)) continue;
+    if (keep.has(id) || !(await isOwnExamDir(fs, id))) continue;
     for (const f of EXAM_FILES) {
       await fs.remove(`${examDir(id)}/${f}`);
       await fs.remove(`${examDir(id)}/${f}.bak`);
@@ -278,7 +295,7 @@ export function createIncrementalSaver(fs: DirFS): (doc: Doc) => Promise<void> {
     const ids = [...keep].sort().join('\n');
     if (ids === scannedIds) return;
     for (const id of await fs.listDirs('exams')) {
-      if (keep.has(id)) continue;
+      if (keep.has(id) || !(await isOwnExamDir(fs, id))) continue;
       for (const f of EXAM_FILES) {
         await fs.remove(`${examDir(id)}/${f}`);
         await fs.remove(`${examDir(id)}/${f}.bak`);

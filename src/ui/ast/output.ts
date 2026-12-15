@@ -43,6 +43,7 @@ export interface AstOutputs {
 }
 
 import { tableModelPages } from '../../export/pageEstimate';
+import { classText } from '../../import/multiFile';
 export { TABLE_FIRST_PAGE_ROWS, TABLE_ROWS_PER_PAGE, tablePages } from '../../export/pageEstimate';
 
 const statsNextOf = (p: SeatPageModel): boolean => { try { return seatGeometry(p, { topMm: 2.8 }).statsNext; } catch { return false; } };
@@ -335,7 +336,7 @@ function announcePages(c: Ctx): TablePageModel[] {
     });
     const widths = colEm.map((w, i) => Math.max(w, ...rows.map((r) => textEm(r[i] ?? '', true))) + 1.2);
     return {
-      kind: 'table', landscape: true, emWidths: true, title: `${c.exam.name}　班級公告　${c.className(cl)}班`,
+      kind: 'table', landscape: true, emWidths: true, title: `${c.exam.name}　班級公告　${classText(cl, c.className(cl))}`,
       subtitle: `共 ${rows.length} 人`,
       legend: '粗體＝考試座位（排－深位；沒寫教室就是在本班教室）　灰底＝自習（寫教室）　—＝不考也不自習',
       heads, headGroups, widths, rows, cellKinds: kinds,

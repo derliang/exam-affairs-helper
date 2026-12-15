@@ -38,6 +38,7 @@ const SYNONYMS: [MakeupField, RegExp][] = [
 
 /** 少了就無法排程的欄位 */
 export const REQUIRED_FIELDS: readonly MakeupField[] = ['studentId', 'oldClass', 'oldSeat', 'name', 'subjectName'];
+const FIELD_TEXT: Partial<Record<MakeupField, string>> = { studentId: '學號', oldClass: '舊班', oldSeat: '舊號', name: '姓名', subjectName: '科目名稱' };
 
 /** 教務系統匯出的班、號欄名常帶學期前綴（如「1062班級」「1071新班」）；只對班、號類欄名去掉前置 3～4 位數字（#727） */
 const TERM_PREFIX_CLASS_SEAT = /^\d{3,4}(?=(新|舊|原)?(班級|班別|班|座號|號)$)/;
@@ -114,7 +115,7 @@ export const GRADE_TEXT: Record<GradeKey, string> = { J1: '初一', J2: '初二'
 export const GRADE_ORDER: readonly GradeKey[] = ['J1', 'J2', 'J3', 'S1', 'S2', 'S3'];
 export const divisionOf = (g: GradeKey): 'junior' | 'senior' => (g.startsWith('J') ? 'junior' : 'senior');
 
-function parseSeat(cell: string): number | null {
+export function parseSeat(cell: string): number | null {
   const c = normalizeCell(cell);
   if (!/^\d{1,2}$/.test(c)) return null;
   const n = Number(c);
@@ -275,6 +276,16 @@ export function parseMakeupWorkbook(sheets: readonly { name: string; rows: strin
     }
   }
   const first = (usable[0] as { p: MakeupParseResult }).p;
+  // 有資料卻因表頭不完整而整張沒匯入的工作表，要讓使用者知道（原本默默略過，C-1 也不會亮）
+  const skippedSheets: string[] = [];
+  for (const s of sheets) {
+    if (usable.some(({ s: u }) => u === s)) continue;
+    const p = parsed.find(({ s: x }) => x === s)?.p ?? parseMakeupSheet(s.rows, opts, s.name);
+    const n = s.rows.slice(Math.max(0, p.header + 1)).filter((r) => r.some((c) => c && c.trim())).length;
+    if (n === 0) continue;
+    const why = p.header >= 0 ? `缺少「${p.missing.map((f) => FIELD_TEXT[f] ?? f).join('、')}」欄` : '找不到表頭';
+    skippedSheets.push(`工作表「${s.name}」${why}，這張表的 ${n} 列沒有匯入；如果它也是補考名單，請補上表頭後再匯入一次`);
+  }
   return {
     header: first.header,
     columns: first.columns,
@@ -283,12 +294,23 @@ export function parseMakeupWorkbook(sheets: readonly { name: string; rows: strin
     rows,
     problems,
     warnings: consistencyWarnings(rows),
+    ...(skippedSheets.length ? { skippedSheets } : {}),
   };
 }
 
 /** 依科屬性判斷是否「另行通知」（R-6；U-1 參數化） */
 export const isNotified = (row: Pick<MakeupRow, 'attr'>, notifyAttrs: readonly string[] = DEFAULT_NOTIFY_ATTRS): boolean =>
   notifyAttrs.includes(normalizeCell(row.attr));
+
+/** 使用者在畫面上補打的欄位，比照匯入時一樣正規化（全形數字、全形英文、空白），不然補對了仍比對不到 */
+const normalizeFix = (r: MakeupRow): MakeupRow => ({
+  ...r,
+  studentId: normalizeCell(r.studentId),
+  oldClass: normalizeCell(r.oldClass),
+  subjectName: normalizeCell(r.subjectName),
+  attr: normalizeCell(r.attr),
+  name: r.name.trim(),
+});
 
 /**
  * 套用問題列的處理（F-10），得到排程用的名單。
@@ -313,7 +335,7 @@ export function resolveMakeup(parse: MakeupParseResult, resolutions: readonly Ma
       skip(row, res);
       continue;
     }
-    const fixed = res?.action === 'fix' ? { ...res.row, rowId: row.rowId, sheet: row.sheet, srcRow: row.srcRow } : row;
+    const fixed = res?.action === 'fix' ? normalizeFix({ ...res.row, rowId: row.rowId, sheet: row.sheet, srcRow: row.srcRow }) : row;
     const p = checkRow(fixed, ctx);
     if (p) unresolved.push({ rowId: row.rowId, srcRow: row.srcRow, kind: p.kind, message: p.message, cells: [], draft: fixed });
     else kept.push(fixed);
@@ -328,7 +350,7 @@ export function resolveMakeup(parse: MakeupParseResult, resolutions: readonly Ma
       unresolved.push(prob);
       continue;
     }
-    const fixed: MakeupRow = { ...res.row, rowId: prob.rowId, sheet: prob.draft.sheet, srcRow: prob.srcRow };
+    const fixed: MakeupRow = normalizeFix({ ...res.row, rowId: prob.rowId, sheet: prob.draft.sheet, srcRow: prob.srcRow });
     const p = checkRow(fixed, ctx);
     if (p) unresolved.push({ ...prob, kind: p.kind, message: `${PROBLEM_TEXT[p.kind]}（修改後仍有問題）：${p.message}`, draft: fixed });
     else kept.push(fixed);

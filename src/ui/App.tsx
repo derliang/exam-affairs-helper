@@ -30,7 +30,7 @@ import { AstStep4 } from './ast/AstStep4';
 import { AstStep5 } from './ast/AstStep5';
 import { Step4 } from './pages/Step4';
 import { Step5 } from './pages/Step5';
-import { Step6 } from './pages/Step6';
+import { markDownloaded, Step6 } from './pages/Step6';
 import { AstStep6 } from './ast/AstStep6';
 import { ReservePage } from './pages/ReservePage';
 import { MakeupList } from './makeup/pages/MakeupList';
@@ -69,6 +69,8 @@ export function App() {
   const [theme, setTheme] = useTheme();
   const [hist, setHist] = useState<History<Doc>>(() => newHistory(emptyDoc()));
   const [warning, setWarning] = useState<string | undefined>();
+  /** 資料夾讀取失敗（檔案損壞又沒有可用備份等）：已斷開資料夾，在初始化頁說明原因 */
+  const [loadErr, setLoadErr] = useState<string | undefined>();
   // 存檔失敗要看得見（#58）：存檔佇列的狀態，錯誤時顯示警示與重試
   const [saveErr, setSaveErr] = useState<string | undefined>();
   // G16：根資料夾不見了（被刪除、改名或移動）是另一種錯誤，重試不會成功，要給「重新連結／更換／放棄」出路
@@ -83,6 +85,16 @@ export function App() {
     window.addEventListener('focus', chk); document.addEventListener('visibilitychange', chk);
     return () => { window.removeEventListener('focus', chk); document.removeEventListener('visibilitychange', chk); };
   }, []);
+  // 還有修改沒存進資料夾（正在存或存檔失敗）時關閉分頁或重新整理：請瀏覽器先問一聲，免得修改直接消失
+  useEffect(() => {
+    const guard = (e: BeforeUnloadEvent) => {
+      if ((fsRepo?.pendingCount() ?? 0) === 0) return;
+      e.preventDefault();
+      e.returnValue = '';
+    };
+    window.addEventListener('beforeunload', guard);
+    return () => window.removeEventListener('beforeunload', guard);
+  }, []);
   const retrySave = () => { void repo.retrySave?.(); };
   const openFolderDlg = (m: FolderMode | 'discard') => { hadFolder.current = repo.hasFolder(); setFolderDlg(m); };
   const downloadBackup = () => {
@@ -91,7 +103,7 @@ export function App() {
   };
   // 重開頁面：能靜默還原上次資料夾就直接進列表（瀏覽器要求重新授權時留在初始化頁，由使用者按鈕）
   useEffect(() => {
-    void (async () => { if (fsRepo && (await fsRepo.restore({ gesture: false }))) { await load(); go({ page: 'exams' }); } else setRestoreTick((n) => n + 1); })();
+    void (async () => { if (fsRepo && (await fsRepo.restore({ gesture: false }))) { if ((await safeLoad()) !== null) go({ page: 'exams' }); } else setRestoreTick((n) => n + 1); })();
   }, []);
 
   // 資料夾授權後載入；每次變更存檔
@@ -104,16 +116,39 @@ export function App() {
     if (d !== raw) void repo.save(d); // 全新資料夾：把預設班級存下來
     return d !== raw && !raw.settings.env && raw.exams.length === 0;
   };
+  // 讀取失敗時不可留著空白資料又掛著資料夾：之後任何一次修改存檔都會把資料夾裡「不在畫面上」的考試連備份一起刪掉。
+  // 所以先斷開資料夾、回到初始化頁說明原因；回傳 null 表示失敗
+  const safeLoad = async (): Promise<boolean | null> => {
+    try {
+      const fresh = await load();
+      setLoadErr(undefined);
+      return fresh;
+    } catch (e) {
+      const name = fsRepo?.folderName?.() ?? '';
+      fsRepo?.release();
+      setHist(newHistory(emptyDoc()));
+      setLoadErr(`資料夾${name ? `「${name}」` : ''}裡的資料讀不出來（${e instanceof Error ? e.message : String(e)}）。為了不蓋掉資料夾裡原有的檔案，已先斷開這個資料夾；請改選別的資料夾，或先修復檔案（可改用同名的 .bak 備份）後再選一次。`);
+      go({ page: 'init' });
+      return null;
+    }
+  };
   const afterLoad = (fresh: boolean) => go(fresh ? { page: 'wizard', step: 1 } : { page: 'exams' });
+  // 最新的歷史紀錄：非同步流程（下載要好幾秒）完成時用這份，不用當初閉包裡的舊資料
+  const histRef = useRef(hist);
+  histRef.current = hist;
   const edit = (d0: Doc) => {
-    const d = stampModified(hist.present, d0, new Date());
+    const d = stampModified(histRef.current.present, d0, new Date());
     setHist((h) => commit(h, d, describeChange(h.present, d), undefined, docScopes(h.present, d))); setStaleNote(undefined); void repo.save(d);
   };
   // 更換／重新連結／搬到新位置（G16、G24）完成：需要時讀入新資料夾；帶著暫存修改過去的不重讀（重讀會蓋掉畫面上的修改）
   const folderDone = async (res: { carried: boolean; reload: boolean }) => {
     setFolderDlg(null); setWarning(undefined);
     let fresh = false;
-    if (res.reload) { try { fresh = await load(); } catch { setWarning('新資料夾已選定，但讀取資料失敗，請改選別的資料夾或重新整理頁面。'); } }
+    if (res.reload) {
+      const f = await safeLoad();
+      if (f === null) return;
+      fresh = f;
+    }
     if (!hadFolder.current && fsRepo?.hasFolder()) afterLoad(fresh);
   };
   // 放棄找不到資料夾裡未存的修改：丟掉暫存、回到選擇資料夾畫面（可重新連結或選別的）
@@ -202,6 +237,8 @@ export function App() {
   useEffect(() => {
     const h = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement | null;
+      // 對話框開著時不在背後執行復原（使用者看不到背後的頁面變了什麼）
+      if (document.querySelector('[aria-modal="true"]')) return;
       if ((e.ctrlKey || e.metaKey) && e.key === 'z' && !(t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) && canUndoIn(hist, undoScope)) { e.preventDefault(); onUndo(); }
     };
     window.addEventListener('keydown', h);
@@ -228,7 +265,8 @@ export function App() {
         {staleNote && r.page !== 'init' && <div style="margin-bottom:12px"><Alert tone="warn">{staleNote}</Alert></div>}
         {r.page === 'privacy' && <Privacy {...(backLabel(gnav) ? { backLabel: backLabel(gnav)! } : {})} onBack={() => (gnav.back.length ? back() : go({ page: hasFolder ? 'exams' : 'init' }))} onCopyright={() => go2({ page: 'copyright' }, { route: r, label: pageName(r, hist.present) })} />}
         {r.page === 'copyright' && <Copyright onPrivacy={() => go2({ page: 'privacy' }, { route: r, label: pageName(r, hist.present) })} {...(backLabel(gnav) ? { backLabel: backLabel(gnav)! } : {})} onBack={() => (gnav.back.length ? back() : go({ page: hasFolder ? 'exams' : 'init' }))} />}
-        {r.page === 'init' && <Init repo={repo} fsSupported={fsSupported} {...(fsRepo ? { fs: fsRepo } : {})} doc={hist.present} missing={folderMissing} onDialog={openFolderDlg} onBack={() => go({ page: 'exams' })} onRestore={fsRepo ? async () => { const ok = await fsRepo.restore({ gesture: true }); setRestoreTick((n) => n + 1); return ok; } : undefined} onDone={async () => { afterLoad(await load()); }} />}
+        {loadErr && r.page === 'init' && <div style="margin-bottom:12px"><Alert tone="danger">{loadErr}</Alert></div>}
+        {r.page === 'init' && <Init repo={repo} fsSupported={fsSupported} {...(fsRepo ? { fs: fsRepo } : {})} doc={hist.present} missing={folderMissing} onDialog={openFolderDlg} onBack={() => go({ page: 'exams' })} onRestore={fsRepo ? async () => { const ok = await fsRepo.restore({ gesture: true }); setRestoreTick((n) => n + 1); return ok; } : undefined} onDone={async () => { const f = await safeLoad(); if (f !== null) afterLoad(f); }} />}
         {folderMissing && fsRepo && r.page !== 'init' && <div style="margin-bottom:12px"><FolderLostAlert name={fsRepo.folderName?.() ?? ''} pending={fsRepo.pendingCount()} onRelink={() => openFolderDlg('relink')} onChange={() => openFolderDlg('change')} onDiscard={() => openFolderDlg('discard')} onSettings={() => go2({ page: 'init' }, { route: r, label: pageName(r, hist.present) })} /></div>}
         {saveErr && !folderMissing && <div style="margin-bottom:12px"><Alert tone="danger" action={<Button small onClick={retrySave}>重試存檔</Button>}>最新的修改還沒有存進資料夾（{saveErr}）。請確認資料夾仍可寫入後按「重試存檔」；在存妥之前請不要關閉頁面。</Alert></div>}
         {warning && r.page !== 'init' && <div style="margin-bottom:12px"><Alert tone="warn">{warning}</Alert></div>}
@@ -237,7 +275,7 @@ export function App() {
         {r.page === 'wizard' && <EnvWizard doc={hist.present} step={r.step ?? 1} onStep={(step) => { setNav((s) => ({ ...s, route: { page: 'wizard', step } })); scrollPageTop(); }} onChange={edit} onGoSettings={(tab, division) => go2({ page: 'settings', tab, division }, { route: r, label: pageName(r, hist.present) })} onFinish={() => go({ page: 'exams' })} />}
         {r.page === 'lookup' && <Lookup doc={hist.present} examId={r.examId} crumbs={pathCrumbs} onGoStep={(examId, step) => go({ page: 'step', examId, step })} onExams={() => go({ page: 'exams' })} />}
         {r.page === 'settings' && <Settings doc={hist.present} onChange={edit} tab={r.tab} onTab={(tab) => setNav((s) => (s.route.page === 'settings' ? { ...s, route: { ...s.route, tab } } : s))} {...(r.division ? { division: r.division } : {})} />}
-        {r.page === 'step' && <Workspace route={r} doc={stepDoc} onToRooms={(division) => go2({ page: 'settings', tab: 'rooms', division }, { route: r, label: pageName(r, hist.present) })} onToSchool={() => go2({ page: 'settings', tab: 'school' }, { route: r, label: pageName(r, hist.present) })} onToSched={() => go2({ page: 'settings', tab: 'sched' }, { route: r, label: pageName(r, hist.present) })} onToRoster={(division) => go2({ page: 'settings', tab: 'roster', division }, { route: r, label: pageName(r, hist.present) })} onChange={edit} onStep={(step) => go({ page: 'step', examId: r.examId, step })} onFix={(step) => go2({ page: 'step', examId: r.examId, step }, { route: r, label: pageName(r, hist.present) })} onReserve={() => go({ page: 'reserve', examId: r.examId })} ret={retStep} onRet={back} onExams={() => go({ page: 'exams' })} />}
+        {r.page === 'step' && <Workspace route={r} doc={stepDoc} onToRooms={(division) => go2({ page: 'settings', tab: 'rooms', division }, { route: r, label: pageName(r, hist.present) })} onToSchool={() => go2({ page: 'settings', tab: 'school' }, { route: r, label: pageName(r, hist.present) })} onToSched={() => go2({ page: 'settings', tab: 'sched' }, { route: r, label: pageName(r, hist.present) })} onToRoster={(division) => go2({ page: 'settings', tab: 'roster', division }, { route: r, label: pageName(r, hist.present) })} onChange={edit} onDownloaded={(examId) => edit(markDownloaded(histRef.current.present, examId))} onStep={(step) => go({ page: 'step', examId: r.examId, step })} onFix={(step) => go2({ page: 'step', examId: r.examId, step }, { route: r, label: pageName(r, hist.present) })} onReserve={() => go({ page: 'reserve', examId: r.examId })} ret={retStep} onRet={back} onExams={() => go({ page: 'exams' })} />}
         {r.page === 'makeup' && <MakeupList sessions={makeupsOf(hist.present)} folder={repo.folderName?.()} {...(folderMissing ? { listError: <FolderListError onRelink={() => openFolderDlg('relink')} /> } : {})} onNew={() => go({ page: 'makeupNew' })} onOpen={(id, step) => go({ page: 'makeupStep', id, step: step ?? 1 })} onDelete={(id) => edit(deleteMakeup(hist.present, id))} />}
         {r.page === 'makeupNew' && <MakeupNew now={new Date()} prev={carrySourceOf(hist.present)} onCancel={() => go({ page: 'makeup' })} onCreate={(o) => {
           const now = new Date();
@@ -288,7 +326,7 @@ export function pageName(r: Route, doc: Doc): string {
   }
 }
 
-function Workspace(p0: { route: Extract<Route, { page: 'step' }>; doc: Doc; onToRoster: (division: 'senior' | 'junior') => void; onToRooms: (division: 'senior' | 'junior') => void; onToSchool: () => void; onToSched?: () => void; onChange: (d: Doc) => void; onStep: (n: 1 | 2 | 3 | 4 | 5 | 6) => void; onFix: (n: 1 | 2 | 3 | 4 | 5 | 6) => void; onReserve: () => void; ret?: number | undefined; onRet: () => void; onExams: () => void; onRestore?: (examId: string) => void }) {
+function Workspace(p0: { route: Extract<Route, { page: 'step' }>; doc: Doc; onToRoster: (division: 'senior' | 'junior') => void; onToRooms: (division: 'senior' | 'junior') => void; onToSchool: () => void; onToSched?: () => void; onChange: (d: Doc) => void; onDownloaded?: (examId: string) => void; onStep: (n: 1 | 2 | 3 | 4 | 5 | 6) => void; onFix: (n: 1 | 2 | 3 | 4 | 5 | 6) => void; onReserve: () => void; ret?: number | undefined; onRet: () => void; onExams: () => void; onRestore?: (examId: string) => void }) {
   const p = p0; // 封存功能已拿掉（D163）：舊的 archived 考試照一般考試開啟與編輯
   // #249：分科 ③ 編輯座位時，排座統計延後到停手才重算；算完在這裡重畫（其他步驟永遠同步取得精確結果）
   const [, setPlanTick] = useState(0);
@@ -320,8 +358,8 @@ function Workspace(p0: { route: Extract<Route, { page: 'step' }>; doc: Doc; onTo
           : step === 3 ? (exam.kind === 'ast' ? <AstStep3 doc={p.doc} exam={exam} onChange={p.onChange} onToRooms={() => p.onToRooms(exam.division)} onStep={p.onFix} /> : <Step3 doc={p.doc} exam={exam} onChange={p.onChange} onToRooms={() => p.onToRooms(exam.division)} onToSchool={p.onToSchool} onToRoster={() => p.onToRoster(exam.division)} />)
           : step === 4 ? (exam.kind === 'ast' ? <AstStep4 doc={p.doc} exam={exam} onChange={p.onChange} onStep={p.onFix} /> : <Step4 doc={p.doc} exam={exam} onChange={p.onChange} onStep={p.onFix} />)
           : step === 5 ? (exam.kind === 'ast' ? <AstStep5 doc={p.doc} exam={exam} onChange={p.onChange} onStep={p.onFix} /> : <Step5 doc={p.doc} exam={exam} onChange={p.onChange} onStep={p.onFix} onReserve={p.onReserve} />)
-          : exam.kind === 'ast' ? <AstStep6 doc={p.doc} exam={exam} onGoStep={(n) => p.onFix(n)} onChange={p.onChange} onExams={p.onExams} />
-          : <Step6 doc={p.doc} exam={exam} onGoStep={(n) => p.onFix(n)} onChange={p.onChange} onExams={p.onExams} />}
+          : exam.kind === 'ast' ? <AstStep6 doc={p.doc} exam={exam} onGoStep={(n) => p.onFix(n)} onChange={p.onChange} {...(p.onDownloaded ? { onDownloaded: p.onDownloaded } : {})} onExams={p.onExams} />
+          : <Step6 doc={p.doc} exam={exam} onGoStep={(n) => p.onFix(n)} onChange={p.onChange} {...(p.onDownloaded ? { onDownloaded: p.onDownloaded } : {})} onExams={p.onExams} />}
         {enabledStepPanels({ settings: p.doc.settings, examKind: exam.kind }, step).map((s) => <div key={s.featureId}>{s.render({ doc: p.doc, exam, onChange: p.onChange, onStep: p.onFix })}</div>)}
       </div>
       <aside class="side side-r">

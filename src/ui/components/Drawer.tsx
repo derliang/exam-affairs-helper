@@ -6,28 +6,17 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
 import { Button } from './index';
-
-const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
+import { useDialogFocus } from './useDialogFocus';
 
 export function Drawer(p: { title: string; onClose: () => void; children: ComponentChildren }) {
   const panel = useRef<HTMLDivElement>(null);
   const onClose = useRef(p.onClose);
   onClose.current = p.onClose;
+  useDialogFocus(panel);
   useEffect(() => {
-    const opener = document.activeElement as HTMLElement | null;
-    panel.current?.querySelector<HTMLElement>(FOCUSABLE)?.focus();
-    const h = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') { onClose.current(); return; }
-      if (e.key !== 'Tab' || !panel.current) return;
-      const els = Array.from(panel.current.querySelectorAll<HTMLElement>(FOCUSABLE));
-      if (els.length === 0) return;
-      const first = els[0], last = els[els.length - 1];
-      if (!first || !last) return;
-      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
-    };
+    const h = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose.current(); };
     window.addEventListener('keydown', h);
-    return () => { window.removeEventListener('keydown', h); opener?.focus?.(); };
+    return () => window.removeEventListener('keydown', h);
   }, []);
   return (
     <div class="dscrim" onClick={(e) => e.target === e.currentTarget && p.onClose()}>

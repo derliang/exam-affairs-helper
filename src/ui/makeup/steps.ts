@@ -1,6 +1,6 @@
 /** 補考七步驟（規格第三章）：名稱與短語、各步狀態。⑥ ⑦ 是儀表板與下載（K3） */
 import { settingIssues, type MakeupSession } from './session';
-import { baseOf, scheduleOf } from './pipeline';
+import { baseOf, roomCheckOf, scheduleOf } from './pipeline';
 import { todayTaipei } from '../examDates';
 import { dashboardDone } from './dashboard';
 import type { StepState } from '../components';
@@ -16,11 +16,11 @@ export function stepDone(s: MakeupSession, today: string = todayTaipei()): Recor
   const b = baseOf(s);
   const hasRoster = b.roster.included.length + b.roster.notified.length > 0;
   const importOk = !!s.parse && hasRoster && b.roster.unresolved.length === 0;
-  const { schedule, peak } = scheduleOf(s);
+  const { schedule } = scheduleOf(s);
   return {
     1: settingIssues(s, today, b.grades).length === 0,
     2: importOk,
-    3: b.settings.rooms.length > 0 && peak.every((p) => p.ok),
+    3: b.settings.rooms.length > 0 && roomCheckOf(s).ok,
     4: hasRoster,
     5: importOk && b.entries.length > 0 && schedule.unplaced.length === 0,
     6: hasRoster && dashboardDone(s).six,

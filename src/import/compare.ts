@@ -5,6 +5,8 @@
  */
 import type { ExamEntry, RosterDiff, Student } from '../data/types';
 import { studentCode } from '../data/helpers';
+import { normalizeCell } from './columns';
+import { nameSimilar } from './diffGroups';
 
 type Id = Pick<Student, 'classNo' | 'seatNo' | 'name'>;
 const id = (x: Id): Id => ({ classNo: x.classNo, seatNo: x.seatNo, name: x.name });
@@ -24,7 +26,7 @@ export interface CompareOptions {
 }
 
 /** 組別代碼取首字大寫（與匯入時 groupKey 同一寫法），兩邊任一沒填就不比 */
-const groupKeyOf = (g?: string): string => (g ?? '').trim().charAt(0).toUpperCase();
+const groupKeyOf = (g?: string): string => normalizeCell(g ?? '').charAt(0).toUpperCase();
 
 export function compareRosters(
   roster: readonly Student[],
@@ -134,9 +136,10 @@ export function applyDiffs(
   let list = entries.map((e) => ({ ...e }));
   const addedClasses: number[] = [];
   const rm = <T extends Id>(l: T[], x: Id) => l.filter((y) => !(y.classNo === x.classNo && y.seatNo === x.seatNo && y.name === x.name));
-  const setStudent = (old: Id | undefined, to: Id) => {
-    // 保留原學生的學號／類組／特殊註記（#59）；只改班級、座號、姓名
-    const cur = old && students.find((y) => y.classNo === old.classNo && y.seatNo === old.seatNo && y.name === old.name);
+  const setStudent = (old: Id | undefined, to: Id, keepExtras = true) => {
+    // 保留原學生的學號／類組／特殊註記（#59）；只改班級、座號、姓名。
+    // 姓名完全不同（B 組：同座號換成另一個人）時不保留，免得新的人繼承前一人的學號與特殊需求
+    const cur = keepExtras ? old && students.find((y) => y.classNo === old.classNo && y.seatNo === old.seatNo && y.name === old.name) : undefined;
     if (old) students = rm(students, old);
     students.push({
       ...(cur?.schoolId !== undefined ? { schoolId: cur.schoolId } : {}),
@@ -193,7 +196,7 @@ export function applyDiffs(
       if (choice === 'use-exam' && d.roster) students = rm(students, d.roster);
       else if (choice === 'use-roster' && d.roster) list.push({ ...id(d.roster), subjectIds: [] });
     } else if (d.exam && d.roster) {
-      if (choice === 'use-exam') setStudent(d.roster, d.exam);
+      if (choice === 'use-exam') setStudent(d.roster, d.exam, d.roster.name.trim() === d.exam.name.trim() || nameSimilar(d.roster.name, d.exam.name));
       else if (choice === 'use-roster') setEntry(d.exam, d.roster);
     }
   }

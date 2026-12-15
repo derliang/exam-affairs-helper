@@ -9,6 +9,7 @@ import {
   buildStudyLists,
   defaultLabelLayout,
   findMissingChars,
+  seatGeometry,
   type ExportInput,
   type LabelPageModel,
   type ListPageModel,
@@ -88,19 +89,39 @@ export function buildParts(input: ExportInput, o: ExportOptions): Parts {
   return parts;
 }
 
-const roomCount = (pages: { tag?: string }[]) => ({ cls: pages.filter((x) => !x.tag).length, res: pages.filter((x) => x.tag).length });
-const split = (pages: { tag?: string }[], unit: string, tail = '') => {
+/** 同一間教室可能有好幾頁（時段版、自習座位頁的教室名稱後面接「　時段」「　自習座位」），所以依教室名稱去重複後才是「幾間」 */
+const roomOf = (p: { roomName: string }) => p.roomName.split('　')[0]!;
+const roomCount = (pages: { tag?: string; roomName: string }[]) => ({
+  cls: new Set(pages.filter((x) => !x.tag).map(roomOf)).size,
+  res: new Set(pages.filter((x) => x.tag).map(roomOf)).size,
+});
+const split = (pages: { tag?: string; roomName: string }[], total: number, unit: string, tail = '') => {
   const c = roomCount(pages);
-  return `${pages.length} ${unit}（${c.cls} 間班級教室${c.res ? `＋${c.res} 間預備教室，排在最後` : ''}${tail}）`;
+  return `${total} ${unit}（${c.cls} 間班級教室${c.res ? `＋${c.res} 間預備教室，排在最後` : ''}${tail}）`;
 };
+/** 座位格被壓太矮時各班人數統計表會換到下一頁（statsNext，D170），實際頁數要多算；Word 與列印頁的頁首高度不同，分開算 */
+export function seatPageCount(pages: SeatPageModel[], format: ExportFormat): number {
+  return pages.reduce((n, p) => {
+    let next = false;
+    try {
+      next = seatGeometry(p, format === 'word' ? { topMm: 2.8 } : {}).statsNext;
+    } catch {
+      next = false;
+    }
+    return n + 1 + (next ? 1 : 0);
+  }, 0);
+}
 
 export function planFiles(input: ExportInput, o: ExportOptions): PlannedFile[] {
   const parts = buildParts(input, o);
   const ext = o.format === 'word' ? 'docx' : 'pdf';
   const base = safeName(input.exam.name);
   const out: PlannedFile[] = [];
-  if (parts.seat) out.push({ key: 'seat', name: `${base}-座位表.${ext}`, desc: split(parts.seat, '頁', '，A4'), pages: parts.seat.length });
-  if (parts.label) out.push({ key: 'label', name: `${base}-標籤（${o.paper}）.${ext}`, desc: split(parts.label, '張紙', `，${o.paper}`), pages: parts.label.length });
+  if (parts.seat) {
+    const n = seatPageCount(parts.seat, o.format);
+    out.push({ key: 'seat', name: `${base}-座位表.${ext}`, desc: split(parts.seat, n, '頁', '，A4'), pages: n });
+  }
+  if (parts.label) out.push({ key: 'label', name: `${base}-標籤（${o.paper}）.${ext}`, desc: split(parts.label, parts.label.length, '張紙', `，${o.paper}`), pages: parts.label.length });
   if (parts.study) out.push({ key: 'study', name: `${base}-抽離自習名單.${ext}`, desc: `${parts.study.length} 頁（每科一頁，A4）`, pages: parts.study.length });
   return out;
 }
@@ -185,7 +206,7 @@ export async function runExport(
         name: `${safeName(input.exam.name)}-列印用頁面.html`,
         mime: 'text/html',
         data: html,
-        desc: `${plan.reduce((a, f) => a + f.pages, 0)} 頁（${plan.map((f) => f.name.replace(/^.*?-/, '').replace(/\.pdf$/, '')).join('、')}），開啟後選「另存為 PDF」`,
+        desc: `${plan.reduce((a, f) => a + f.pages, 0)} 頁（${plan.map((f) => f.name.slice(safeName(input.exam.name).length + 1).replace(/\.pdf$/, '')).join('、')}），開啟後選「另存為 PDF」`,
         pages: plan.reduce((a, f) => a + f.pages, 0),
       },
     ];

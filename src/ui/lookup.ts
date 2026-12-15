@@ -6,6 +6,8 @@ import type { ExamConfig, ExamEntry, SeatingResult } from '../data';
 import { seatLabel, studentCode } from '../data';
 import { mixedMarkCodes, overridePurpose } from '../core/detach';
 import { examClasses, seatableEntries, examOverrides, examRooms } from './seating';
+import { rosterFor } from './rosterYears';
+import { classText } from '../import/multiFile';
 import type { Doc } from './store';
 
 export type RowKind = 'class' | 'detach-exam' | 'detach-study' | 'override-exam' | 'override-study' | 'not-taking';
@@ -57,7 +59,7 @@ export function searchExaminees(doc: Doc, exam: ExamConfig, raw: string): Search
     else if (q.length <= 2) found = entries.filter((e) => e.seatNo === Number(q)); // 只有座號：各班同座號都列出
     else {
       // 較長的數字當學號（學生名單的 schoolId）
-      const roster = doc.rosters[exam.division].filter((s) => s.schoolId === q);
+      const roster = rosterFor(doc, exam)[exam.division].filter((s) => s.schoolId === q);
       found = roster.flatMap((s) => byCode(s.classNo, s.seatNo));
     }
     hint = '請確認考生編號是 4 碼（班級 2 碼＋座號 2 碼，例如 0305）、或「班級 座號」（例如 3 5）；學號要與共用設定的學生名單一致。';
@@ -117,6 +119,6 @@ export function lookupExaminee(doc: Doc, exam: ExamConfig, result: SeatingResult
 }
 
 export const hitLabel = (e: ExamEntry, doc: Doc, exam: ExamConfig): string => {
-  const cn = examClasses(doc, exam).find((c) => c.no === e.classNo)?.name ?? e.classNo;
-  return `${cn}班 ${e.seatNo} 號　${studentCode(e.classNo, e.seatNo)}　${e.name}`;
+  const cn = examClasses(doc, exam).find((c) => c.no === e.classNo)?.name ?? String(e.classNo);
+  return `${classText(e.classNo, cn)} ${e.seatNo} 號　${studentCode(e.classNo, e.seatNo)}　${e.name}`;
 };

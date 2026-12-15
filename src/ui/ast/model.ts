@@ -15,7 +15,7 @@ import { toPlanRooms } from '../../core/astD99/rooms';
 import { refinePlan, type CarrySummary, type LockConflict } from '../../core/astD99/refine';
 import { buildCandidates, scheduleConflicts, scheduleNeedsApproval, type Candidate, type Days } from '../../core/astD99/schedule';
 import type { PrevSeat } from '../../data/types';
-import { examEntries, examRooms, rosterOnlyEntries, seatableEntries } from '../seating';
+import { examClasses, examEntries, examRooms, rosterOnlyEntries, seatableEntries } from '../seating';
 import { examYear, type Doc } from '../store';
 import { rosterFor } from '../rosterYears';
 import { dataVersion } from '../../core/version';
@@ -73,7 +73,7 @@ export function astSlots(doc: Doc, exam: ExamConfig): AstSlot[] {
 export function astStudents(doc: Doc, exam: ExamConfig, slots: readonly AstSlot[]): PlanStudent[] {
   const slotOf = new Map<string, string>();
   for (const s of slots) for (const id of s.subjectIds) slotOf.set(id, s.id);
-  const classTrack = new Map(doc.settings.classes.filter((c) => c.division === exam.division).map((c) => [c.no, c.track]));
+  const classTrack = new Map(examClasses(doc, exam).map((c) => [c.no, c.track]));
   // G23：沒報名任何科（每節都自習）的人也要進規劃：不排考試座位（takes 全空），但自習去處與容量要算他們
   const entries = examEntries(doc, exam);
   const listed: PlanStudent[] = entries.map((e) => {
@@ -96,7 +96,7 @@ export function astStudents(doc: Doc, exam: ExamConfig, slots: readonly AstSlot[
 }
 
 export function astRooms(doc: Doc, exam: ExamConfig): PlanRoom[] {
-  return toPlanRooms(effectiveRooms(exam, doc.settings.classrooms), exam.classroomIds, doc.settings.classes.filter((c) => c.division === exam.division));
+  return toPlanRooms(effectiveRooms(exam, doc.settings.classrooms), exam.classroomIds, examClasses(doc, exam));
 }
 
 /** 基準時程（候選 A）：共用設定的分科節次表，同節的科目放同一時段 */
@@ -262,7 +262,7 @@ export function astCapacity(doc: Doc, exam: ExamConfig, plan: AstPlan | undefine
   const students = astStudents(doc, exam, slots);
   const rooms = examRooms(doc, exam);
   const classRooms = rooms.filter((r) => r.kind === 'class');
-  const trackOf = (r: Classroom): Track | undefined => r.track ?? doc.settings.classes.find((c) => c.name === r.name && c.division === exam.division)?.track;
+  const trackOf = (r: Classroom): Track | undefined => r.track ?? examClasses(doc, exam).find((c) => c.name === r.name)?.track;
   const seatsOf = (t: Track) => classRooms.filter((r) => trackOf(r) === t).reduce((n, r) => n + classroomSeats(r).length, 0);
   const need = (t: Track) => slots.reduce((m, s) => Math.max(m, students.filter((x) => x.track === t && x.takes[s.id]).length), 0);
   const reservesAll = doc.settings.classrooms.filter((r) => r.kind === 'reserve' && (r.division ?? 'senior') === 'senior');

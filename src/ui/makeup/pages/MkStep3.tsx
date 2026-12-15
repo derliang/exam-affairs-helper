@@ -70,6 +70,8 @@ export function MkStep3(p: { s: MakeupSession; onChange: (s: MakeupSession) => v
             ? <Alert tone="info"><b>還沒有名單可以比對</b>：匯入名單後，這裡會拿最擁擠時段的同時在考人數比可用座位。目前啟用 {chk.enabled} 間、座位 {chk.days[0]?.seats ?? 0} 席。</Alert>
             : chk.ok
               ? <Alert tone="ok"><b>座位夠用</b>：最擁擠的時段（{chk.days.reduce((a, d) => (d.need >= a.need ? d : a)).label}）需要 {Math.max(...chk.days.map((d) => d.need))} 席，目前啟用 {chk.days[0]?.seats ?? 0} 席。</Alert>
+              : chk.shortage === 0
+                ? <Alert tone="danger"><b>有 {chk.unplacedStudents} 位學生排不進考場</b>：總座位數夠，但同一時段可用的教室裝不下，請開啟更多教室，或到 ⑤ 考程編排調整教室。</Alert>
               : <Alert tone="danger"><b>座位不夠：最擁擠的時段缺 {chk.shortage} 席</b>。{worst ? `${worst.label}（約 ${fmtTime(worst.at)}）同時需要 ${worst.need} 席，目前啟用的教室只有 ${worst.seats} 席。` : ''}請開啟更多教室，或把座位加大。</Alert>}
         <p class="small muted">座位每個時段都重複使用，所以比的是「最擁擠時段同時在考的人數」，不是全日人次（D123）。</p>
         {chk.days.length > 0 && (

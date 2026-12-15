@@ -24,9 +24,12 @@ export function Step1(p: { doc: Doc; exam: ExamConfig; onChange: (d: Doc) => voi
   const [editing, setEditing] = useState<{ id: string | null } | null>(null);
   const [basic, setBasic] = useState(!!p.openBasic);
   useEffect(() => { if (p.openTimes) document.getElementById('x-times')?.scrollIntoView?.({ block: 'start' }); }, []);
-  const set = (patch: Partial<ExamConfig>) => {
+  /** 回傳錯誤訊息（成功回空字串），讓對話框失敗時不關閉、把原因顯示在框內 */
+  const set = (patch: Partial<ExamConfig>): string => {
     const r = updateExam(doc, exam.id, patch);
-    if (r.ok) { setErr(''); p.onChange(r.doc); } else setErr(r.error);
+    if (r.ok) { setErr(''); p.onChange(r.doc); return ''; }
+    setErr(r.error);
+    return r.error;
   };
   const fixed = exam.kind === 'bcct';
   const gsat = exam.kind === 'gsat';
@@ -113,15 +116,15 @@ export function Step1(p: { doc: Doc; exam: ExamConfig; onChange: (d: Doc) => voi
       </div>
       </div>
 
-      {basic && <BasicModal exam={exam} onClose={() => setBasic(false)} onSave={(patch) => { set(patch); setBasic(false); }} />}
+      {basic && <BasicModal exam={exam} onClose={() => setBasic(false)} onSave={(patch) => { const e = set(patch); if (!e) setBasic(false); return e; }} />}
       {editing && <SubjectModal exam={exam} id={editing.id} onClose={() => setEditing(null)}
-        onSave={(list) => { set({ subjects: list }); setEditing(null); }} />}
+        onSave={(list) => { if (!set({ subjects: list })) setEditing(null); }} />}
     </section>
   );
 }
 
 /** 修改基本資料（G3）：欄位同新增頁；類型建立後不可改。改次別時沿用「考科表沒自訂過就重新帶入」的規則 */
-function BasicModal(p: { exam: ExamConfig; onClose: () => void; onSave: (patch: Partial<ExamConfig>) => void }) {
+function BasicModal(p: { exam: ExamConfig; onClose: () => void; onSave: (patch: Partial<ExamConfig>) => string }) {
   const { exam } = p;
   const gsat = exam.kind === 'gsat';
   const [name, setName] = useState(exam.name);
@@ -131,20 +134,22 @@ function BasicModal(p: { exam: ExamConfig; onClose: () => void; onSave: (patch: 
   const [day1, setDay1] = useState(exam.examDates?.[0] ?? '');
   const [day2, setDay2] = useState(exam.examDates?.[1] ?? '');
   const [err, setErr] = useState('');
+  const [saveErr, setSaveErr] = useState('');
   const rounds = Array.from({ length: Math.max(4, round) }, (_, i) => i + 1);
   const save = () => {
     const y = Number(year.trim());
     if (!Number.isInteger(y) || y < 90 || y > 200) { setErr('學年度要是民國年（例如 114）'); return; }
     const oldRound = exam.round ?? 1;
-    p.onSave({
+    setSaveErr(p.onSave({
       name, schoolYear: y, semester, examDates: packDates(day1, day2),
       ...(gsat ? { round, ...(round !== oldRound && !isCustomized(exam.subjects) ? { subjects: defaultSubjects(exam.kind, round) } : {}) } : {}),
-    });
+    }));
   };
   return (
     <Modal title="修改基本資料" onClose={p.onClose}
       actions={<><Button onClick={p.onClose}>取消</Button><Button kind="primary" onClick={save}>儲存</Button></>}>
       <div class="stack">
+        {saveErr && <Alert tone="danger">{saveErr}</Alert>}
         <div class="field"><label for="b-name">模擬考名稱</label>
           <input id="b-name" class="input" value={name} onInput={(e) => setName(e.currentTarget.value)} />
           <span class="hint">子資料夾名稱同步更換</span></div>

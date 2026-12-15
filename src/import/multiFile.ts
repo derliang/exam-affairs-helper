@@ -108,12 +108,13 @@ export function mergeRosterFiles(parts: readonly RosterPart[], nameOfClass?: (no
   const students: Student[] = [];
   const problems: RosterProblem[] = [];
   const issues: RosterResult['issues'] = [];
-  const seat = new Map<string, { s: Student; file: string }>();
-  const sid = new Map<string, { s: Student; file: string }>();
+  const seat = new Map<string, { s: Student; file: string; part: number }>();
+  const sid = new Map<string, { s: Student; file: string; part: number }>();
   const classTracks: NonNullable<RosterResult['classTracks']> = {};
   const multi = parts.length > 1;
   const perFile: { file: string; students: number; problems: number }[] = [];
-  for (const { file, result } of parts) {
+  // 用檔案的序號判斷「跨檔」：兩個檔名相同（不同資料夾的「名單.xlsx」）也要當成兩個檔
+  for (const [part, { file, result }] of parts.entries()) {
     const sheet = result.sheetName ?? '';
     let kept = 0;
     let probs = 0;
@@ -122,7 +123,7 @@ export function mergeRosterFiles(parts: readonly RosterPart[], nameOfClass?: (no
       const hit = seat.get(`${s.classNo}-${s.seatNo}`);
       const idHit = s.schoolId ? sid.get(s.schoolId) : undefined;
       const prev = hit ?? idHit;
-      if (prev && prev.file !== file) {
+      if (prev && prev.part !== part) {
         const byId = !hit && !!idHit;
         problems.push({
           row: o?.row ?? 0, kind: byId ? 'dup-school-id' : 'dup',
@@ -136,8 +137,8 @@ export function mergeRosterFiles(parts: readonly RosterPart[], nameOfClass?: (no
       }
       students.push(s);
       kept++;
-      if (!hit) seat.set(`${s.classNo}-${s.seatNo}`, { s, file });
-      if (s.schoolId && !idHit) sid.set(s.schoolId, { s, file });
+      if (!hit) seat.set(`${s.classNo}-${s.seatNo}`, { s, file, part });
+      if (s.schoolId && !idHit) sid.set(s.schoolId, { s, file, part });
     }
     for (const pr of result.problems) { problems.push({ ...pr, file: pr.file ?? file, sheet: pr.sheet ?? sheet }); probs++; }
     for (const i of result.issues) if (!i.problem) issues.push({ ...i, message: multi ? `「${file}」${i.message}` : i.message });

@@ -4,6 +4,7 @@ import { clampLeave, estimateStudy } from '../../core/astD99/release';
 import { Alert, Seg } from '../components';
 import { updateExam, type Doc } from '../store';
 import { astCapacity, astPlan } from './model';
+import { classText } from '../../import/multiFile';
 
 export function LeaveCard(p: { doc: Doc; exam: ExamConfig; onChange: (d: Doc) => void }) {
   const { doc, exam } = p;
@@ -48,13 +49,13 @@ export function LeaveCard(p: { doc: Doc; exam: ExamConfig; onChange: (d: Doc) =>
           <tbody>
             {classes.map((c) => (
               <tr key={c.no}>
-                <td><b>{c.name}班</b></td>
+                <td><b>{classText(c.no, c.name)}</b></td>
                 <td class="n">{sizes.get(c.no) ?? 0}</td>
                 <td>
                   <div class="stepper">
-                    <button type="button" class="icon-btn" aria-label={`${c.name}班請假減一`} disabled={(byClass[String(c.no)] ?? 0) <= 0} onClick={() => step(c.no, -1)}>−</button>
+                    <button type="button" class="icon-btn" aria-label={`${classText(c.no, c.name)}請假減一`} disabled={(byClass[String(c.no)] ?? 0) <= 0} onClick={() => step(c.no, -1)}>−</button>
                     <output>{byClass[String(c.no)] ?? 0}</output>
-                    <button type="button" class="icon-btn" aria-label={`${c.name}班請假加一`} disabled={(byClass[String(c.no)] ?? 0) >= (sizes.get(c.no) ?? 0)} onClick={() => step(c.no, 1)}>＋</button>
+                    <button type="button" class="icon-btn" aria-label={`${classText(c.no, c.name)}請假加一`} disabled={(byClass[String(c.no)] ?? 0) >= (sizes.get(c.no) ?? 0)} onClick={() => step(c.no, 1)}>＋</button>
                   </div>
                 </td>
               </tr>

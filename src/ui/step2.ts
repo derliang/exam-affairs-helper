@@ -7,6 +7,13 @@ export const SUBJECT_ID_MAP: Record<string, string> = {
   chi: 'chinese', eng: 'english', math: 'math', mathA: 'math-a', mathB: 'math-b', sci: 'science', soc: 'social',
 };
 
+/** 會考：解析器的科目代碼 → 會考考科 id（英文含閱讀與聽力兩節） */
+const BCCT_ID_MAP: Record<string, string[]> = {
+  chi: ['chinese'], eng: ['en-read', 'en-listen'], math: ['math'], mathA: ['math'], mathB: ['math'], sci: ['science'], soc: ['social'],
+};
+/** 備註要有缺考字樣才當缺考標示；「自備輪椅」「英文聽力需要放大卷」這類特殊需求說明不可誤判成缺考 */
+const ABSENT_NOTE = /^[XxＸｘ×✗✘]|缺|不考|免考/;
+
 export interface ExamImport extends ExamListResult {
   /** 有幾位學生因科目不在本次考科表而被略過科目 */
   droppedSubjects: number;
@@ -23,6 +30,12 @@ export function parseExamWorkbook(sheets: readonly Sheet[], exam: ExamConfig, cl
   const ids = new Set(exam.subjects.map((x) => x.id));
   let dropped = 0;
   const entries: ExamEntry[] = res.entries.map((e) => {
+    if (bcct) {
+      // 會考全員應考全部考科；只有備註寫明缺考時才拿掉，科目代碼轉成會考的考科 id
+      const absent = ABSENT_NOTE.test((e.note ?? '').trim()) ? [...new Set((e.absentSubjectIds ?? []).flatMap((x) => BCCT_ID_MAP[x] ?? []))].filter((x) => ids.has(x)) : [];
+      const { absentSubjectIds: _a, extraSubjectIds: _x, ...rest } = e;
+      return { ...rest, subjectIds: exam.subjects.map((x) => x.id).filter((x) => !absent.includes(x)), ...(absent.length ? { absentSubjectIds: absent } : {}) };
+    }
     const mapped = e.subjectIds.map((x) => (bcct ? x : (SUBJECT_ID_MAP[x] ?? x)));
     const kept = mapped.filter((x) => ids.has(x));
     if (kept.length !== mapped.length) dropped++;

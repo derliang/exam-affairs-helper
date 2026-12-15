@@ -67,7 +67,9 @@ export function quickCheck(doc: Doc, exam: ExamConfig, input?: QuickInput): Quic
 
 /** 貼上的文字（從 Excel 複製＝以 Tab 分欄）轉成工作表 */
 export function sheetFromPaste(text: string): Sheet[] {
-  const rows = text.split(/\r?\n/).map((l) => l.split(/\t|,/).map((c) => c.trim())).filter((r) => r.some((c) => c));
+  // 從 Excel 複製的有 Tab 時只用 Tab 分欄（備註「缺國,英」裡的逗號不可切欄）；沒有 Tab 才當逗號分隔
+  const sep = text.includes('\t') ? /\t/ : /,/;
+  const rows = text.split(/\r?\n/).map((l) => l.split(sep).map((c) => c.trim())).filter((r) => r.some((c) => c));
   return rows.length ? [{ name: '貼上的名單', rows }] : [];
 }
 
