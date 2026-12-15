@@ -21,13 +21,18 @@ export function StudyNeedDetail(p: { sc: StudyCapacity; compact?: boolean; /** �
   if (act.length === 0) return <p class="small muted">目前標示方式下沒有抽離考試或抽離自習，不需要預備教室。</p>;
   const exMax = maxOf(act, (g) => g.examCount);
   const stMax = maxOf(act, (g) => g.studyCount);
-  const rooms = maxOf(act, (g) => g.examRooms + g.studyRooms);
+  const rooms = maxOf(act, (g) => g.roomsNeed);
   const seats = maxOf(act, (g) => g.seatsNeed);
+  const short = act.some((g) => g.roomsShort);
+  const need = short ? `至少 ${rooms} 間，共用設定只有 ${sc.total} 間，不夠` : `${rooms} 間`;
+  const line = (
+    <>
+      <b>預備教室需求（目前標示方式）：</b>抽離考試最多 {exMax} 人、抽離自習最多 {stMax} 人（同一時段），需要預備教室{short ? '' : ' '}{need}{short ? '；' : '、'}至少 {seats} 個座位（考試與自習各用整間、分開排）；已列入 {sc.on}／{sc.total} 間、{sc.avail} 個座位。{sc.ok ? '夠用。' : ''}
+    </>
+  );
   return (
     <div class="stack" style="gap:6px">
-      <p class={`small${sc.ok ? ' muted' : ' errnote'}`}>
-        <b>預備教室需求（目前標示方式）：</b>抽離考試最多 {exMax} 人、抽離自習最多 {stMax} 人（同一時段），需要預備教室 {rooms} 間、至少 {seats} 個座位（考試與自習各用整間、分開排）；已列入 {sc.on}／{sc.total} 間、{sc.avail} 個座位。{sc.ok ? '夠用。' : ''}
-      </p>
+      {short ? <Alert tone="warn">{line}</Alert> : <p class={`small${sc.ok ? ' muted' : ' errnote'}`}>{line}</p>}
       {!sc.ok && (
         <Alert tone="danger" action={
           sc.addRooms
@@ -47,7 +52,7 @@ export function StudyNeedDetail(p: { sc: StudyCapacity; compact?: boolean; /** �
                 {act.map((g) => (
                   <tr key={g.key} class={g.ok ? '' : 'bad'}>
                     <td class="ti" data-label="時段">{g.when}</td><td class="bx" data-label="科目">{g.label}</td><td class="n" data-label="抽離考試">{g.examCount}</td><td class="n" data-label="抽離自習">{g.studyCount}</td>
-                    <td class="n" data-label="需要教室">{g.examRooms + g.studyRooms} 間</td><td class="n" data-label="至少座位">{g.seatsNeed}</td>
+                    <td class="n" data-label="需要教室">{g.roomsShort ? '至少 ' : ''}{g.roomsNeed} 間</td><td class="n" data-label="至少座位">{g.seatsNeed}</td>
                     <td class="st" data-label="結果"><Badge tone={g.ok ? 'ok' : 'danger'}>{g.ok ? '夠用' : `缺 ${g.short}`}</Badge></td>
                   </tr>
                 ))}

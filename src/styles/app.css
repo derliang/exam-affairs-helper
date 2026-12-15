@@ -915,7 +915,7 @@ table.t{border-collapse:collapse;width:100%}
 .ab-tools{display:flex;gap:6px;align-items:center;margin-left:auto}
 .ab-menu{display:none}
 .sumbar{top:0}
-@media (max-width:720px){.appbar{min-height:52px}.ab-nav{display:none;position:absolute;left:0;right:0;top:100%;flex-direction:column;gap:2px;margin:0;padding:8px max(16px,env(safe-area-inset-left,0px));background:var(--surface);border-bottom:1px solid var(--line);box-shadow:var(--shadow-2);z-index:30}.appbar.open .ab-nav{display:flex}.ab-nav button{min-height:44px;text-align:left;font-size:15px}.ab-menu{display:inline-flex}.ab-ver{display:none}.ab-theme .t{display:none}.ab-theme{padding-inline:10px}}
+@media (max-width:900px){.appbar{min-height:52px}.ab-nav{display:none;position:absolute;left:0;right:0;top:100%;flex-direction:column;gap:2px;margin:0;padding:8px max(16px,env(safe-area-inset-left,0px));background:var(--surface);border-bottom:1px solid var(--line);box-shadow:var(--shadow-2);z-index:30}.appbar.open .ab-nav{display:flex}.ab-nav button{min-height:44px;text-align:left;font-size:15px}.ab-menu{display:inline-flex}.ab-ver{display:none}.ab-theme .t{display:none}.ab-theme{padding-inline:10px}}
 details.more{font-size:14px;color:var(--text-2)}details.more summary{cursor:pointer;font-weight:700;color:var(--accent-ink);min-height:32px;display:flex;align-items:center}details.more>div{padding:6px 0 2px}
 .wsret{margin-bottom:12px;gap:10px;align-items:center}
 /* 分科新模型（D99 核心批次，稿 v2.27） */
@@ -1005,6 +1005,8 @@ details.more{font-size:14px;color:var(--text-2)}details.more summary{cursor:poin
 .ws.wide .side-r .stepdock{position:fixed;left:0;right:0;bottom:0;z-index:30;border-radius:0;border-inline:0;border-bottom:0;padding:10px max(16px,env(safe-area-inset-left,0px)) calc(10px + env(safe-area-inset-bottom,0px));grid-template-columns:1fr;max-height:40vh;overflow:auto;box-sizing:border-box;width:100%}
 .ws.wide .side-r .stepdock .btn{white-space:normal}
 .ws.wide:has(.stepdock){padding-bottom:110px}
+/* D235（#685）：寬螢幕的「下一步」列內容限寬 720px 置中 */
+@media (min-width:1061px){.ws.wide .side-r .stepdock .dock-nav,.ws.wide .side-r .stepdock .dock-note{width:100%;max-width:720px;justify-self:center}}
 
 /* G17：新增模擬考「基本資料」兩欄對齊；次別是多列格子（不橫向捲動），說明跨整行 */
 .newgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px;align-items:start}
@@ -1135,8 +1137,12 @@ details[open]:not(.moremenu)>summary::after{content:" ▴"}
   .rt-t.rt-wide tr.bad{background:var(--danger-soft);border-color:var(--danger-line)}
   .rt-t.rt-wide tr.gap{border-style:dashed;background:var(--sunken)}
   .rt-t.rt-wide td{display:block;min-width:0;padding:0;border:0;text-align:left;background:transparent}
-  .rt-t.rt-wide td::before{content:attr(data-label);display:block;color:var(--text-3);font-size:12px;font-weight:700;line-height:1.3}
+  .rt-t.rt-wide td::before{content:attr(data-label);display:block;color:var(--text-3);font-size:12px;font-weight:700;line-height:1.3;white-space:nowrap}
   .rt-t.rt-wide td.ti,.rt-t.rt-wide td.wide,.rt-t.rt-wide td.act{grid-column:1/-1}
+  /* D233（#689、#696）：矩陣表的小卡改可撐寬的小格，欄名（科目名）不斷行也不蓋到隔壁 */
+  .rt-t.rt-mx.rt-wide:not(.rt-keep) tr{display:flex;flex-wrap:wrap}
+  .rt-t.rt-mx.rt-wide:not(.rt-keep) td.ti{flex:1 1 100%}
+  .rt-t.rt-mx.rt-wide:not(.rt-keep) td:not(.ti){flex:1 1 88px;min-width:auto;max-width:100%}
   .rt-t.rt-wide td[data-label="座位表"]{grid-column-start:1}
   .rt-t.rt-wide td.ti{font-size:16px;font-weight:700}
   .rt-t.rt-wide td.ti{order:-1}
@@ -1160,7 +1166,7 @@ details[open]:not(.moremenu)>summary::after{content:" ▴"}
   .rt-t:not(.rt-a) tr.bad{background:var(--danger-soft);border-color:var(--danger-line)}
   .rt-t:not(.rt-a) tr.gap{border-style:dashed;background:var(--sunken)}
   .rt-t:not(.rt-a) td{display:block;min-width:0;padding:0;border:0;text-align:left;background:transparent}
-  .rt-t:not(.rt-a) td::before{content:attr(data-label);display:block;color:var(--text-3);font-size:12px;font-weight:700;line-height:1.3}
+  .rt-t:not(.rt-a) td::before{content:attr(data-label);display:block;color:var(--text-3);font-size:12px;font-weight:700;line-height:1.3;white-space:nowrap}
   .rt-t:not(.rt-a) td.ti,.rt-t:not(.rt-a) td.wide,.rt-t:not(.rt-a) td.act,.rt-t:not(.rt-a) td[data-label="座位表"]{grid-column:1/-1}
   .rt-t:not(.rt-a) td.ti{font-size:16px;font-weight:700}
   .rt-t:not(.rt-a) td.ti{order:-1}
@@ -1175,11 +1181,15 @@ details[open]:not(.moremenu)>summary::after{content:" ▴"}
   .rt-t:not(.rt-a) td[data-label="座位表"]{border-top:1px dashed var(--line);padding-top:5px}
   .rt-mx:not(.rt-a) tr{display:flex;flex-wrap:wrap;gap:6px}
   .rt-mx:not(.rt-a) td.ti{flex:1 1 100%}
-  .rt-mx:not(.rt-a) td:not(.ti){display:block;flex:1 1 56px;border:1px solid var(--line);border-radius:var(--r-sm);padding:4px 6px;text-align:center;background:var(--sunken)}
+  .rt-mx:not(.rt-a) td:not(.ti){display:block;flex:1 1 56px;border:1px solid var(--line);border-radius:var(--r-sm);padding:4px 6px;text-align:center;background:var(--sunken);min-width:auto;max-width:100%}
+  .rt-mx:not(.rt-a) td.wide{flex:1 1 100%}
   .rt-mx:not(.rt-a) td:not(.ti)::before{display:block;font-size:12px;text-align:center}
   .rt-mx:not(.rt-a) td.tot{background:var(--surface);font-weight:700}
   /* 稿 v2.101（D211，#619）：班級資料這類「表單型」窄表（rt-nh）走標準小卡，不套 rt-mx 的數字小方塊；12 個班級色 6×2 排整齊 */
   .rt-t.rt-nh .swatches{display:grid;grid-template-columns:repeat(6,28px);gap:8px;justify-content:start}
+}
+/* D233（#691；稿 v2.115、DESIGN §10.72）：分科 ⑤ 教室用途表換小卡的切換點 640px（D168 卡片斷點），原 480px */
+@container (max-width:640px){
   .ut thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
   .ut,.ut tbody{display:block;width:auto}
   .ut tr{display:flex;flex-wrap:wrap;gap:6px;border:1px solid var(--line);border-radius:var(--r-md);padding:10px 12px;margin-bottom:8px;background:var(--surface)}
@@ -1261,6 +1271,10 @@ code,pre,kbd,samp,textarea,input{word-break:normal;overflow-wrap:anywhere}
 @media (max-width:560px){.btn{max-width:100%;white-space:normal;height:auto;padding-top:6px;padding-bottom:6px;text-align:center}}
 .nb{white-space:nowrap}
 .step small{text-wrap:balance}
+/* D233（Issue 690）：表格內的下拉最少看得到目前的值 */
+table select.input{min-width:7.5em}
+/* 下拉撐住欄寬時，由同列的科目名換行讓位（中文可在詞間換行） */
+table tr:has(select.input) td.ti b{word-break:normal}
 .tcard .subj{text-wrap:balance}
 .ws{grid-template-columns:248px minmax(0,1fr) 260px}.ws.wide{grid-template-columns:248px minmax(0,1fr)}
 @media (max-width:1060px){.ws,.ws.wide{grid-template-columns:248px minmax(0,1fr)}.ws .side-r{grid-column:1/-1}}

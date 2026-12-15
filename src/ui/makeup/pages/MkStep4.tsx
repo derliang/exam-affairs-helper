@@ -12,7 +12,7 @@ export function Matrix(p: { m: ClassSubjectMatrix }) {
   return (
     <div class="card stack">
       <div class="lab">{DIV_TEXT[m.division]}　班級 × 科目</div>
-      <div class="rtw"><table class="t compact rt-t rt-mx">
+      <div class="rtw"><table class="t compact rt-t rt-mx rt-wide">
         <thead><tr><th>班級</th>{m.subjects.map((x) => <th key={x}>{x}</th>)}<th>班總計</th></tr></thead>
         <tbody>
           {m.classes.map((c) => (

@@ -139,7 +139,7 @@ export function RosterIO(p: { doc: Doc; division: Division; onChange: (d: Doc) =
               </Alert>
             );
           })()}
-          {outcome && outcome.count === 0 && <Alert tone="danger">這樣選會匯入 0 人，不會動到目前的名單。請改選「新增這些班級」，或先到「班級資料」新增班級。</Alert>}
+          {outcome && outcome.count === 0 && <Alert tone="danger">{plan.unknownClasses.length > 0 ? '這樣選會匯入 0 人，不會動到目前的名單。請改選「新增這些班級」，或先到「班級資料」新增班級。' : '這樣會匯入 0 人，不會動到目前的名單。請到下方「有問題的列」逐列修正班級或座號，或先到「班級資料」新增班級後重新匯入。'}</Alert>}
           {parsed.issues.length > 0 && <Alert tone="warn">另有提醒：{parsed.issues.slice(0, 3).join('；')}{parsed.issues.length > 3 ? '…' : ''}；請核對原始檔。</Alert>}
           {parsed.problems.length > 0 && (
             <div class="stack" style="gap:4px" aria-label="有問題的列">

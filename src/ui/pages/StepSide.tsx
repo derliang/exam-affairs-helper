@@ -45,7 +45,7 @@ function Side3(p: { exam: ExamConfig }) {
       <div class="lab">合併標籤（範例）</div>
       <p class="small muted">預備教室每個座位一張，同一座位不同節由不同人使用時合在同一張、只貼一次；用實際輸出的程式畫的（假資料，{p.exam.labelLayout.paper}）。</p>
       <ReserveLabelSample paper={p.exam.labelLayout.paper} />
-      <p class="small muted">第 2 張：同一個人跨天坐同一格。第 3 張：兩個不同的人共用同一格。併在「標籤」檔案最後，頁首標「預備教室」；抽離自習不排座位、不印標籤，只出名單。</p>
+      <p class="small muted">第 2 張：同一個人跨天坐同一格。第 3 張：兩個不同的人共用同一格。併在「標籤」檔案最後，頁首標「預備教室」；抽離自習也排座位（有自習座位表），但不印標籤。</p>
     </div>
   );
 }
