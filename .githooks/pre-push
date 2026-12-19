@@ -1,3 +1,6 @@
 #!/bin/sh
-# 本機 CI：push 前跑型別檢查、lint（只擋 error，既有警告不擋）與測試，沒過就擋下
-npm run typecheck && npm run lint && npm test
+# 範本：複製成 .githooks/pre-push（或 hooks/pre-push）。範圍化與快取邏輯全在 .ci/ci-runner.py，這裡只轉呼叫。
+# 不提供跳過旗標；PRE_PUSH_FULL=1 強制全套；PRE_PUSH_DRYRUN=1 只印計畫。
+root=$(git rev-parse --show-toplevel) || exit 1
+py=$(command -v python3 || command -v python) || { echo "[pre-push] 找不到 python，無法執行 .ci/ci-runner.py，已擋下" >&2; exit 1; }
+exec "$py" "$root/.ci/ci-runner.py" pre-push
