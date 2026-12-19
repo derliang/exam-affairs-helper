@@ -66,3 +66,23 @@ describe('斷行規則（#511～#516、DESIGN 10.45）', () => {
     expect(src).toContain('<span class="nb">{formatModified(lastModified(e))}</span>');
   });
 });
+
+describe('重複規則（D242 去重後不得再貼兩遍）', () => {
+  it('app.css 同一個環境（@media／@container）下沒有完全相同的規則出現兩次', async () => {
+    const postcss = (await import('postcss')).default;
+    const root = postcss.parse(readFileSync('src/styles/app.css', 'utf8'));
+    const seen = new Map<string, number>();
+    const dup: string[] = [];
+    root.walkRules((r) => {
+      const p = r.parent;
+      if (p && p.type === 'atrule' && /keyframes$/.test((p as { name: string }).name)) return;
+      const ctx: string[] = [];
+      for (let q = r.parent; q && q.type !== 'root'; q = q.parent) ctx.unshift(`${(q as { name: string }).name} ${(q as { params: string }).params}`);
+      const body = r.nodes.map((d) => (d.type === 'decl' ? `${d.prop}:${d.value.replace(/\s+/g, ' ')}${d.important ? '!' : ''}` : d.toString())).join(';');
+      const k = `${ctx.join('>')}|${r.selector.replace(/\s+/g, ' ')}|${body}`;
+      if (seen.has(k)) dup.push(`${r.selector.slice(0, 40)}（第 ${seen.get(k)}、${r.source?.start?.line} 行）`);
+      else seen.set(k, r.source?.start?.line ?? 0);
+    });
+    expect(dup).toEqual([]);
+  });
+});
