@@ -26,7 +26,7 @@ const SECTIONS: Section[] = [
     body: (
       <>
         <p>資料存在你選的資料夾裡：程式在該資料夾內寫入設定檔、學生名單檔，以及每次模擬考一個子資料夾（內含考試設定、考試名單、排座結果等檔案）；覆寫前會把舊檔留成 .bak 備份。資料夾可以在本機，也可以是雲端硬碟同步資料夾。<b>若該資料夾與雲端硬碟同步，檔案可能由同步軟體上傳，這由同步軟體與其服務條款處理，不是本程式上傳。</b></p>
-        <p>瀏覽器另外會用 IndexedDB 記住「上次使用的資料夾」的存取控制代碼（不含檔案內容），讓你下次開啟時不必重選；除此之外，本程式沒有使用 Cookie、localStorage 或 sessionStorage 儲存資料。</p>
+        <p>瀏覽器另外會用 IndexedDB 記住「上次使用的資料夾」的存取控制代碼（不含檔案內容），讓你下次開啟時不必重選；除此之外，本程式沒有使用 Cookie、localStorage 或 sessionStorage 儲存資料。為了網路不穩時也能開啟與匯出，瀏覽器的快取（Service Worker）會存放程式本身與匯出用字型檔，這些都是公開的程式檔案，不含任何學生資料。</p>
         <p>下載的 Word、PDF、Excel 由瀏覽器下載到你的電腦，不會經過任何伺服器。</p>
       </>
     ),
@@ -67,7 +67,7 @@ export function Privacy(p: { backLabel?: string; onBack: () => void; onCopyright
           <h3>Use</h3>
           <p>The data is used only to provide the on-screen features: seating, checks, and generating Word, PDF and Excel files. There are no ads, no Google Analytics and no other tracking tools.</p>
           <h3>Where data is stored</h3>
-          <p>In your chosen folder, which may be local or a cloud-synced folder; if it is synced, the sync software (not the App) may upload the files under its own terms. The browser also keeps a handle to the last-used folder in IndexedDB (no file contents). The App does not use cookies, localStorage or sessionStorage. Exported files are downloaded by your browser to your computer.</p>
+          <p>In your chosen folder, which may be local or a cloud-synced folder; if it is synced, the sync software (not the App) may upload the files under its own terms. The browser also keeps a handle to the last-used folder in IndexedDB (no file contents). The App does not use cookies, localStorage or sessionStorage. To keep working on a poor connection, the browser cache (a service worker) keeps the App's own code and export font files; it holds no student data. Exported files are downloaded by your browser to your computer.</p>
           <h3>Third parties</h3>
           <p>Nothing is transferred, sold or shared. Your browser connects to GitHub Pages to load the App (including the embedded font files); GitHub handles connection data such as IP addresses under its own privacy policy. The App loads no Google Fonts or other external resources.</p>
           <h3>Your rights</h3>

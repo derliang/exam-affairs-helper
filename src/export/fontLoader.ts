@@ -4,6 +4,9 @@ import boldUrl from './fonts/NotoSansTC-Bold-core.ttf?url';
 import charsUrl from './fonts/NotoSansTC-Regular-big5.chars.txt?url';
 import type { FontData } from './docxRender';
 
+/** 匯出會用到的字型檔網址（App 閒置時預先下載一次，之後由 Service Worker 提供，離線也能匯出） */
+export const fontUrls: readonly string[] = [regularUrl, boldUrl, charsUrl];
+
 let cache: Promise<{ fonts: FontData; has: (ch: string) => boolean }> | null = null;
 
 async function fetchBytes(url: string): Promise<Uint8Array> {

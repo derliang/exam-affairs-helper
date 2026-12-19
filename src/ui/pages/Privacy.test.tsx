@@ -62,13 +62,19 @@ describe('隱私承諾與實際程式一致（對外聲明必須為真）', () =
     }
     expect(hits).toEqual([]);
   });
-  it('fetch 只出現在內嵌字型載入（同網站資源）', () => {
+  it('fetch 只出現在內嵌字型載入與字型預載（同網站資源）', () => {
     const files = srcFiles.filter((f) => /\bfetch\(/.test(readFileSync(f, 'utf8')));
-    expect(files.map((f) => f.replace(/\\/g, '/').split('/src/')[1])).toEqual(['export/fontLoader.ts']);
+    expect(files.map((f) => f.replace(/\\/g, '/').split('/src/')[1])).toEqual(['export/fontLoader.ts', 'offline.ts']);
   });
-  it('瀏覽器儲存只有 IndexedDB（資料夾控制代碼），沒有 Cookie／localStorage／sessionStorage／Service Worker', () => {
-    const bad = srcFiles.filter((f) => /localStorage|sessionStorage|document\.cookie|serviceWorker/.test(readFileSync(f, 'utf8')));
+  it('瀏覽器儲存只有 IndexedDB（資料夾控制代碼），沒有 Cookie／localStorage／sessionStorage；Service Worker 只在 offline.ts，只快取程式與字型', () => {
+    const bad = srcFiles.filter((f) => /localStorage|sessionStorage|document\.cookie/.test(readFileSync(f, 'utf8')));
     expect(bad).toEqual([]);
+    const sw = srcFiles.filter((f) => /serviceWorker/.test(readFileSync(f, 'utf8'))).map((f) => f.replace(/\\/g, '/').split('/src/')[1]);
+    expect(sw).toEqual(['offline.ts']);
+    // sw.js 只能處理同源 GET，且不含任何學生資料路徑
+    const swText = readFileSync('public/sw.js', 'utf8');
+    expect(swText).toMatch(/url\.origin !== self\.location\.origin/);
+    expect(swText).not.toMatch(/indexedDB|showDirectoryPicker|FileSystem/);
     const idb = srcFiles.filter((f) => /indexedDB/.test(readFileSync(f, 'utf8'))).map((f) => f.replace(/\\/g, '/').split('/src/')[1]);
     expect(idb).toEqual(['data/fsRepository.ts']);
   });
