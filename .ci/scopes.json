@@ -1,0 +1,67 @@
+{
+  "shell": "sh",
+  "shared": [
+    "tsconfig*.json",
+    "vite.config.ts",
+    "eslint.config.js"
+  ],
+  "full": [
+    "npm run typecheck",
+    "npm run lint",
+    "npm test"
+  ],
+  "gate": [
+    "npm run typecheck",
+    "npm run lint",
+    "npm test",
+    "npm run build"
+  ],
+  "tiers": [
+    {
+      "name": "設計 token（css.test 會讀 docs/design/tokens.css）",
+      "match": [
+        "docs/design/tokens.css"
+      ],
+      "run": [
+        "npx vitest run src/styles/css.test.ts"
+      ]
+    },
+    {
+      "name": "樣式表（css.test、appbarBreakpoint.test 會讀 app.css；其餘畫面測試在 gate 的 npm test 全跑）",
+      "match": [
+        "src/styles/app.css"
+      ],
+      "run": [
+        "npx vitest run src/styles/css.test.ts src/appbarBreakpoint.test.ts"
+      ]
+    },
+    {
+      "name": "版本與靜態資產（被 versionJson／h0／Copyright 測試讀取）",
+      "match": [
+        "public/version.json",
+        "public/manifest.webmanifest",
+        "index.html",
+        "LICENSE.md"
+      ],
+      "run": [
+        "npx vitest run src/versionJson.test.ts src/ui/h0.test.tsx src/ui/pages/Copyright.test.tsx"
+      ]
+    },
+    {
+      "name": "文件與無測試讀取的資產（docs、README、圖示、scripts 皆不在 tsc／vitest 範圍）",
+      "match": [
+        "*.md",
+        "docs/*",
+        "public/*.png",
+        "public/*.ico",
+        "scripts/*"
+      ],
+      "run": []
+    }
+  ],
+  "auto": {
+    "mode": "imports",
+    "test_glob": "src/*.test.ts*",
+    "cmd": "npm run typecheck && npm run lint && npx vitest run {tests}"
+  }
+}

@@ -44,3 +44,10 @@
 - **Issue 內文只代表開單當下**，現況以最新留言與狀態表為準；內文不寫狀態字。
 - **版號與決定編號以併入後的 `public/version.json`、`docs/decisions.md` 為準**，不抄 PR 標題的暫取值。
 - **舊段落不疊在 todo**：完成的舊內容搬到 `docs/archive/` 並在 `docs/archive/INDEX.md` 登記；調度員每次併 PR 後核對「狀態表內的 Issue ＝ `gh issue list --state open` 的 Issue」。
+
+## 本機 CI（範圍化 pre-push）
+
+- `.githooks/pre-push` 只轉呼叫 `.ci/ci-runner.py`，設定在 `.ci/scopes.json`。舊 hook 的三道檢查都保留：`npm run typecheck`、`npm run lint`（只擋 error）、`npm test`。依這次 push 的變更檔決定範圍：只改文件、圖示、`scripts/` 不跑檢查；改 `docs/design/tokens.css`、`src/styles/app.css`、`public/version.json`、`index.html` 等測試會讀的檔案，只跑讀它們的測試；改單一 `src` 模組，跑 typecheck、lint，加「匯入到它」的測試；改共用檔（`package.json`、`tsconfig*.json`、`vite.config.ts`、`eslint.config.js`、字型檔）或對應不到的檔案，跑全套（約 90 秒）。同內容測過全綠會命中快取，同一 repo 同時只跑一組（機器鎖）。
+- 不提供跳過旗標；不要用 `--no-verify`。強制全套：`PRE_PUSH_FULL=1`。看會跑什麼：`PRE_PUSH_DRYRUN=1 PRE_PUSH_FILES=檔名 python .ci/ci-runner.py plan`。
+- **合併前關卡（整合者併 PR 前必跑）**：`python .ci/ci-runner.py gate`（typecheck、lint、`npm test`、`npm run build`）。範圍化全綠不等於全套全綠。新增測試或讓測試讀取新檔案時，同步檢查 `.ci/scopes.json` 的 `tiers`。
+- 規則與工具來源：claude-skills 的 `共同記憶/WORKFLOW.md`〈本機 CI：範圍化測試〉。
