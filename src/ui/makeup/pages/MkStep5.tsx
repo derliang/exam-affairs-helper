@@ -139,8 +139,8 @@ function Cell(p: { sl: SlotInfo; room: string; seats: number; list: Sitting[] })
   const over = n > p.seats;
   return (
     <td data-label={p.room} class={over ? 'bad' : ''}>
-      {[...bySubj.entries()].map(([k, c]) => <div key={k}>{k}　{c} 人次</div>)}
-      <div class="small muted">{n} 人／{p.seats} 座　{Math.round((n / p.seats) * 100)}%{over ? '　✕ 超額' : ''}</div>
+      {[...bySubj.entries()].map(([k, c]) => <div key={k}>{k}　<span class="nb">{c} 人次</span></div>)}
+      <div class="small muted"><span class="nb">{n} 人</span>／<span class="nb">{p.seats} 座</span>　{Math.round((n / p.seats) * 100)}%{over ? '　✕ 超額' : ''}</div>
     </td>
   );
 }
@@ -160,14 +160,14 @@ function EarlySection(p: { s: MakeupSession; g: MakeupGroup; infos: EarlyInfo[];
       <h3>提前開考學生與離場時間</h3>
       <p class="small muted">各科加總超過 {s.early.suggestOverMin} 分的多科生，建議第一節就在特別教室開考，不等到下午。最早離場時間＝他所有科目在全校最後一場結束的時間（洩題管制，D117）；會印在點名單「註」欄、考程表與班級公告。</p>
       {infos.length > 0 && (
-        <div class="rtw"><table class="t compact rt-t">
+        <div class="rtw"><table class="t compact rt-t rt-wide">
           <thead><tr><th>學號</th><th>科目</th><th>總作答</th><th>最早離場</th><th /></tr></thead>
           <tbody>
             {infos.map((x) => (
               <tr key={x.studentId}>
-                <td class="ti" data-label="學號">{x.studentId}</td><td data-label="科目">{x.subjects.join('、')}</td>
-                <td data-label="總作答">{x.totalMin} 分{x.totalMin > s.early.capMin ? <> <Badge tone="warn">! 超過上限 {s.early.capMin}</Badge></> : ''}</td>
-                <td data-label="最早離場"><b>{fmtTime(x.leaveAt)}</b> 前不得離場</td>
+                <td class="ti" data-label="學號">{x.studentId}</td><td class="wide" data-label="科目">{x.subjects.join('、')}</td>
+                <td class="wide" data-label="總作答">{x.totalMin} 分{x.totalMin > s.early.capMin ? <> <Badge tone="warn">! 超過上限 {s.early.capMin}</Badge></> : ''}</td>
+                <td class="wide" data-label="最早離場"><b>{fmtTime(x.leaveAt)}</b> 前不得離場</td>
                 <td class="act"><Button small onClick={() => p.onChange(setEarly(s, g.id, x.studentId, false))}>取消提前</Button></td>
               </tr>
             ))}

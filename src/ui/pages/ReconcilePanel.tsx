@@ -38,7 +38,7 @@ export function CheckRow(p: { c: Check; onGo: (n: 2 | 3 | 5) => void }) {
             <div><span class="small muted nb">{y}</span><b>{c.b}</b></div>
             <div><span class="small muted nb">{z}</span><b>{c.d}</b></div>
           </div>
-          <div class="small">{c.summary}</div>
+          <div class="small">{c.summary.replace(/(\d) (?=[位人筆項間個份次科])/g, '$1\u00A0')}</div>
           {c.issues.map((i) => (
             <div key={i.text} class="rc-issue">
               <span>{i.text}</span>

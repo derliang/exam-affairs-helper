@@ -130,7 +130,7 @@ export function SlotRoomCard(p: { s: MakeupSession }) {
                   const here = schedule.sittings.filter((x) => x.slotId === sl.id && x.roomId === r.id);
                   const seats = roomSeats(r);
                   const pct = seats > 0 ? Math.round((here.length / seats) * 100) : 0;
-                  return <td key={r.id} data-label={r.name}>{here.length === 0 ? '·' : <>{[...new Set(here.flatMap((x) => x.subjects))].join('、')}<br /><small class="muted">{here.length}／{seats} 人（{pct}%）{here.length > seats ? ' ✕ 超額' : ''}</small></>}</td>;
+                  return <td key={r.id} data-label={r.name}>{here.length === 0 ? '·' : <>{[...new Set(here.flatMap((x) => x.subjects))].join('、')}<br /><small class="muted"><span class="nb">{here.length}／{seats} 人</span>（{pct}%）{here.length > seats ? ' ✕ 超額' : ''}</small></>}</td>;
                 })}
               </tr>
             ))}</tbody>
